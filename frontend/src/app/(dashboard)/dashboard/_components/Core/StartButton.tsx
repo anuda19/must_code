@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -9,18 +8,28 @@ import {
   Loader2,
   Mic,
 } from "lucide-react";
-
-import { CreateInterviewDrawer } from "./CreateInterDrawer";
 import { useUser } from "@/hooks/useUser";
 import { UserProfileData } from "@/types/user-profile-types";
+import dynamic from "next/dynamic";
+import { CreateInterviewDrawer } from "./CreateInterDrawer";
 
 interface StartButtonProps {
   userProfile?: UserProfileData | null;
 }
 
+
 export default function StartButton({ userProfile }: StartButtonProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { data: user, isLoading } = useUser();
+  // const CreateInterviewDrawer = dynamic(
+  //   () =>
+  //     import("./CreateInterDrawer").then(
+  //       (mod) => mod.CreateInterviewDrawer
+  //     ),
+  //   {
+  //     ssr: false,
+  //   }
+  // );
 
   const hasProfile = Boolean(user?.profile || userProfile);
 
@@ -110,20 +119,23 @@ export default function StartButton({ userProfile }: StartButtonProps) {
           }`}
         />
       </button>
-
-      <CreateInterviewDrawer
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        initialData={{
-          jobRole: (user?.profile?.jobRole || userProfile?.jobRole) ?? "",
-          experienceLevel:
-            (user?.profile?.experienceLevel ||
-              userProfile?.experienceLevel) ?? "",
-          skills: (user?.profile?.skills || userProfile?.skills) ?? [],
-          targetCompany:
-            (user?.profile?.targetCompany || userProfile?.targetCompany) ?? "",
-        }}
-      />
+      {isDrawerOpen && (
+        <CreateInterviewDrawer
+          isOpen={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          initialData={{
+            jobRole: (user?.profile?.jobRole || userProfile?.jobRole) ?? "",
+            experienceLevel:
+              (user?.profile?.experienceLevel ||
+                userProfile?.experienceLevel) ??
+              "",
+            skills: (user?.profile?.skills || userProfile?.skills) ?? [],
+            targetCompany:
+              (user?.profile?.targetCompany || userProfile?.targetCompany) ??
+              "",
+          }}
+        />
+      )}
     </>
   );
 }

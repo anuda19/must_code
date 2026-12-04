@@ -1,15 +1,17 @@
 
+import { getAuthStatus } from "@/lib/get-auth-status";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navigation";
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+    const { isAuthenticated } = await getAuthStatus();
   return (
     <div className="flex min-h-screen flex-col bg-[var(--clay-bg)] font-sans text-[var(--clay-ink)] selection:bg-[var(--clay-peach)] selection:text-[var(--clay-ink)]">
-      <Navbar />
+      <Navbar isLoggedIn={isAuthenticated} />
 
       <main className="relative flex-1 overflow-hidden bg-[var(--clay-bg)]">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">

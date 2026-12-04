@@ -11,19 +11,31 @@
 //   const accessToken = cookieStore.get("accessToken")?.value;
 //   const refreshToken = cookieStore.get("refreshToken")?.value;
 
-//   const sendRequest = (token?: string) =>
-//     fetch(`${API_BASE_URL}${endpoint}`, {
+//   const sendRequest = (token?: string) => {
+//     const isFormData = options.body instanceof FormData;
+
+//     const headers = new Headers(options.headers);
+
+//     if (isFormData) {
+//       // The runtime must set the multipart boundary.
+//       headers.delete("Content-Type");
+//     } else if (!headers.has("Content-Type")) {
+//       headers.set("Content-Type", "application/json");
+//     }
+
+//     if (token) {
+//       headers.set("Authorization", `Bearer ${token}`);
+//     }
+
+//     return fetch(`${API_BASE_URL}${endpoint}`, {
 //       ...options,
 //       cache: "no-store",
-//       headers: {
-//         "Content-Type": "application/json",
-//         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-//         ...options.headers,
-//       },
+//       headers,
 //     });
+//   };
 
 //   let res = await sendRequest(accessToken);
-//   let newAccessToken: string | undefined;
+// console.log(res.status,'res.status');
 
 //   if (res.status === 401 && refreshToken) {
 //     const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
@@ -38,12 +50,6 @@
 //     const refreshData = await refreshRes.json().catch(() => null);
 
 //     if (!refreshRes.ok || !refreshData?.accessToken) {
-//       console.error("[Auth Refresh] Backend rejected refresh:", {
-//         status: refreshRes.status,
-//         message: refreshData?.message,
-//         error: refreshData?.error,
-//       });
-
 //       throw new ApiError(
 //         refreshData?.message || "Session expired. Please log in again.",
 //         refreshRes.status || 401,
@@ -52,9 +58,6 @@
 //       );
 //     }
 
-//     newAccessToken = refreshData.accessToken;
-
-//     // Persist rotated tokens so the browser doesn't keep a revoked refresh token.
 //     cookieStore.set("accessToken", refreshData.accessToken, {
 //       httpOnly: true,
 //       secure: process.env.NODE_ENV === "production",
@@ -73,8 +76,8 @@
 //       });
 //     }
 
-//     // Retry the original request once.
-//     res = await sendRequest(newAccessToken);
+//     // Retry once with the refreshed access token.
+//     res = await sendRequest(refreshData.accessToken);
 //   }
 
 //   const responseData = await res.json().catch(() => ({}));
@@ -97,11 +100,20 @@
 //   get: <T>(endpoint: string, options?: RequestInit) =>
 //     apiFetch<T>(endpoint, { ...options, method: "GET" }),
 
-//   post: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+//   post: <T>(
+//     endpoint: string,
+//     body?: unknown,
+//     options?: RequestInit,
+//   ) =>
 //     apiFetch<T>(endpoint, {
 //       ...options,
 //       method: "POST",
-//       body: body === undefined ? undefined : JSON.stringify(body),
+//       body:
+//         body === undefined
+//           ? undefined
+//           : body instanceof FormData
+//             ? body
+//             : JSON.stringify(body),
 //     }),
 
 //   put: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
@@ -124,8 +136,69 @@
 
 
 import { cookies } from "next/headers";
+import { createHash } from "node:crypto";
 import { ApiError } from "./error";
 import { API_BASE_URL } from "./constants";
+
+type RefreshResponse = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+const refreshPromises = new Map<string, Promise<RefreshResponse>>();
+
+async function refreshSingleFlight(
+  refreshToken: string,
+): Promise<RefreshResponse> {
+  const key = createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+  const existingPromise = refreshPromises.get(key);
+
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const promise = (async (): Promise<RefreshResponse> => {
+    const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ refreshToken }),
+      cache: "no-store",
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (
+      !response.ok ||
+      !data?.accessToken ||
+      !data?.refreshToken
+    ) {
+      throw new ApiError(
+        data?.message || "Session expired. Please log in again.",
+        response.status || 401,
+        null,
+        "UNAUTHORIZED",
+      );
+    }
+
+    return {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+    };
+  })();
+
+  refreshPromises.set(key, promise);
+
+  try {
+    return await promise;
+  } finally {
+    refreshPromises.delete(key);
+  }
+}
 
 async function apiFetch<T>(
   endpoint: string,
@@ -136,13 +209,29 @@ async function apiFetch<T>(
   const accessToken = cookieStore.get("accessToken")?.value;
   const refreshToken = cookieStore.get("refreshToken")?.value;
 
+  const setAuthCookies = (tokens: RefreshResponse) => {
+    cookieStore.set("accessToken", tokens.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 15 * 60,
+    });
+
+    cookieStore.set("refreshToken", tokens.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60,
+    });
+  };
+
   const sendRequest = (token?: string) => {
     const isFormData = options.body instanceof FormData;
-
     const headers = new Headers(options.headers);
 
     if (isFormData) {
-      // The runtime must set the multipart boundary.
       headers.delete("Content-Type");
     } else if (!headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
@@ -150,6 +239,8 @@ async function apiFetch<T>(
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
+    } else {
+      headers.delete("Authorization");
     }
 
     return fetch(`${API_BASE_URL}${endpoint}`, {
@@ -162,46 +253,26 @@ async function apiFetch<T>(
   let res = await sendRequest(accessToken);
 
   if (res.status === 401 && refreshToken) {
-    const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ refreshToken }),
-      cache: "no-store",
-    });
+    let refreshedTokens: RefreshResponse;
 
-    const refreshData = await refreshRes.json().catch(() => null);
+    try {
+      refreshedTokens = await refreshSingleFlight(refreshToken);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
 
-    if (!refreshRes.ok || !refreshData?.accessToken) {
       throw new ApiError(
-        refreshData?.message || "Session expired. Please log in again.",
-        refreshRes.status || 401,
+        "Unable to refresh session. Please log in again.",
+        401,
         null,
         "UNAUTHORIZED",
       );
     }
 
-    cookieStore.set("accessToken", refreshData.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 15 * 60,
-    });
+    setAuthCookies(refreshedTokens);
 
-    if (refreshData.refreshToken) {
-      cookieStore.set("refreshToken", refreshData.refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 7 * 24 * 60 * 60,
-      });
-    }
-
-    // Retry once with the refreshed access token.
-    res = await sendRequest(refreshData.accessToken);
+    res = await sendRequest(refreshedTokens.accessToken);
   }
 
   const responseData = await res.json().catch(() => ({}));
@@ -212,8 +283,12 @@ async function apiFetch<T>(
         responseData.error?.message ||
         `Request failed with status ${res.status}`,
       res.status,
-      responseData.details || responseData.error?.details || null,
-      responseData.code || responseData.error?.code || `HTTP_${res.status}`,
+      responseData.details ||
+        responseData.error?.details ||
+        null,
+      responseData.code ||
+        responseData.error?.code ||
+        `HTTP_${res.status}`,
     );
   }
 
@@ -222,7 +297,10 @@ async function apiFetch<T>(
 
 export const api = {
   get: <T>(endpoint: string, options?: RequestInit) =>
-    apiFetch<T>(endpoint, { ...options, method: "GET" }),
+    apiFetch<T>(endpoint, {
+      ...options,
+      method: "GET",
+    }),
 
   post: <T>(
     endpoint: string,
@@ -240,20 +318,41 @@ export const api = {
             : JSON.stringify(body),
     }),
 
-  put: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+  put: <T>(
+    endpoint: string,
+    body?: unknown,
+    options?: RequestInit,
+  ) =>
     apiFetch<T>(endpoint, {
       ...options,
       method: "PUT",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof FormData
+            ? body
+            : JSON.stringify(body),
     }),
 
-  patch: <T>(endpoint: string, body?: unknown, options?: RequestInit) =>
+  patch: <T>(
+    endpoint: string,
+    body?: unknown,
+    options?: RequestInit,
+  ) =>
     apiFetch<T>(endpoint, {
       ...options,
       method: "PATCH",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof FormData
+            ? body
+            : JSON.stringify(body),
     }),
 
   delete: <T>(endpoint: string, options?: RequestInit) =>
-    apiFetch<T>(endpoint, { ...options, method: "DELETE" }),
+    apiFetch<T>(endpoint, {
+      ...options,
+      method: "DELETE",
+    }),
 };

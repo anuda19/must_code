@@ -1,14 +1,15 @@
-
 import type { Metadata } from "next";
 import ForgotPasswordForm from "@/app/components/ForgotPasswordForm";
 import Navbar from "@/app/components/Navigation";
+import { getAuthStatus } from "@/lib/get-auth-status";
 
 export const metadata: Metadata = {
   title: "Forgot Password | Xcode Technologies",
   description: "Reset your Xcode Technologies account password.",
 };
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const { isAuthenticated } = await getAuthStatus();
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--clay-bg)] text-[var(--clay-ink)]">
       {/* Ambient background */}
@@ -21,7 +22,7 @@ export default function ForgotPasswordPage() {
         className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[var(--clay-sage)]/60 blur-[110px]"
       />
 
-      <Navbar />
+      <Navbar isLoggedIn={isAuthenticated} />
 
       <section className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-8 px-5 py-7 sm:px-8 lg:min-h-0 lg:grid-cols-[1fr_0.88fr] lg:gap-12 lg:px-12 lg:py-5 xl:gap-20">
         {/* Left: Hero */}
@@ -34,13 +35,14 @@ export default function ForgotPasswordPage() {
           <h1 className="max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-[var(--clay-ink)] sm:text-5xl lg:text-[clamp(2.8rem,4vw,4.5rem)]">
             A fresh start is
             <span className="text-[var(--clay-primary)]">
-              {" "}just one step away.
+              {" "}
+              just one step away.
             </span>
           </h1>
 
           <p className="mt-5 max-w-lg text-sm leading-6 text-[var(--clay-muted)] sm:text-base sm:leading-7">
-            Forgot your password? No worries. We&apos;ll help you get back
-            into your account so you can continue building your future.
+            Forgot your password? No worries. We&apos;ll help you get back into
+            your account so you can continue building your future.
           </p>
 
           {/* Code visual */}
@@ -72,17 +74,26 @@ export default function ForgotPasswordPage() {
 
               <p className="pl-5">
                 <span className="text-[var(--clay-ink)]">security: </span>
-                <span className="text-[var(--clay-blue-ink)]">&quot;protected&quot;</span>,
+                <span className="text-[var(--clay-blue-ink)]">
+                  &quot;protected&quot;
+                </span>
+                ,
               </p>
 
               <p className="pl-5">
                 <span className="text-[var(--clay-ink)]">verification: </span>
-                <span className="text-[var(--clay-blue-ink)]">&quot;required&quot;</span>,
+                <span className="text-[var(--clay-blue-ink)]">
+                  &quot;required&quot;
+                </span>
+                ,
               </p>
 
               <p className="pl-5">
                 <span className="text-[var(--clay-ink)]">access: </span>
-                <span className="text-[var(--clay-blue-ink)]">&quot;restored&quot;</span>,
+                <span className="text-[var(--clay-blue-ink)]">
+                  &quot;restored&quot;
+                </span>
+                ,
               </p>
 
               <p className="text-[var(--clay-sage-ink)]">{"}"}</p>

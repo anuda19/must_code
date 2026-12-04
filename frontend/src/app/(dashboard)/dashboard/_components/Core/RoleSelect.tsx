@@ -1,8 +1,8 @@
-
 "use client";
 
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, Briefcase } from "lucide-react";
+import React from "react";
 
 const TECH_ROLES = [
   "Software Engineer",
@@ -26,12 +26,12 @@ interface JobRoleSelectProps {
   placeholder?: string;
 }
 
-export function JobRoleSelect({
+export const JobRoleSelect = React.memo(({
   value,
   onChange,
   disabled = false,
   placeholder = "Select job role...",
-}: JobRoleSelectProps) {
+}: JobRoleSelectProps) => {
   return (
     <SelectPrimitive.Root
       value={value}
@@ -68,9 +68,7 @@ export function JobRoleSelect({
                 value={role}
                 className="relative flex w-full cursor-pointer select-none items-center rounded-xl px-3.5 py-3 text-sm outline-none transition-colors data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[state=checked]:bg-primary/10 data-[state=checked]:font-semibold"
               >
-                <SelectPrimitive.ItemText>
-                  {role}
-                </SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>{role}</SelectPrimitive.ItemText>
 
                 <SelectPrimitive.ItemIndicator className="absolute right-3 flex items-center justify-center">
                   <span className="grid size-6 place-items-center rounded-full bg-primary/10">
@@ -84,4 +82,4 @@ export function JobRoleSelect({
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
   );
-}
+});

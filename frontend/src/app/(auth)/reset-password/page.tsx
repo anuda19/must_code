@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import ResetPasswordForm from "@/app/components/ResetPasswordForm";
 import Navbar from "@/app/components/Navigation";
+import { getAuthStatus } from "@/lib/get-auth-status";
 
 export const metadata: Metadata = {
   title: "Reset Password | Xcode Technologies",
@@ -16,7 +17,7 @@ export default async function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {
   const { token } = await searchParams;
-
+  const { isAuthenticated } = await getAuthStatus();
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--clay-bg)] text-[var(--clay-ink)]">
       {/* Ambient background */}
@@ -29,7 +30,7 @@ export default async function ResetPasswordPage({
         className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[var(--clay-sage)]/60 blur-[110px]"
       />
 
-      <Navbar />
+      <Navbar isLoggedIn={isAuthenticated} />
 
       <section className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-8 px-5 py-7 sm:px-8 lg:min-h-0 lg:grid-cols-[1fr_0.88fr] lg:gap-12 lg:px-12 lg:py-5 xl:gap-20">
         {/* Left: Hero */}

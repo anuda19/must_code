@@ -57,13 +57,17 @@ const FEATURE_ITEMS = [
   },
 ];
 
+interface NavbarProps {
+  isLoggedIn: boolean;
+}
+
 const MAIN_NAV_ITEMS = [
   { href: ROUTES.pricing, label: "Pricing" },
   { href: ROUTES.about, label: "About" },
 ];
 
-export default function Navbar() {
-  const { data: user } = useUser();
+export default function Navbar({isLoggedIn}: NavbarProps) {
+  // const { data: user } = useUser();
   const pathname = usePathname();
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -224,7 +228,7 @@ export default function Navbar() {
         <div className="flex shrink-0 items-center gap-2">
           <ThemeSwitcher />
 
-          {!user && (
+          {!isLoggedIn && (
             <Link
               href="/login"
               className="
@@ -238,7 +242,7 @@ export default function Navbar() {
           )}
 
           <Link
-            href={user ? ROUTES.dashboard : ROUTES.register}
+            href={isLoggedIn ? ROUTES.dashboard : ROUTES.register}
             className="
               group inline-flex h-10 items-center gap-2 rounded-lg
               border border-primary/30 bg-primary px-3.5
@@ -249,7 +253,7 @@ export default function Navbar() {
               sm:px-4 sm:text-[13px]
             "
           >
-            <span>{user ? "Go to App" : "Get started"}</span>
+            <span>{isLoggedIn ? "Go to App" : "Get started"}</span>
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
 
@@ -361,7 +365,7 @@ export default function Navbar() {
 
           {/* Mobile Authentication Link */}
           <Link
-            href={user ? ROUTES.dashboard : "/login"}
+            href={isLoggedIn ? ROUTES.dashboard : "/login"}
             onClick={() => setMobileMenuOpen(false)}
             className="
               mt-3 flex items-center justify-center gap-2 rounded-lg
@@ -370,7 +374,7 @@ export default function Navbar() {
               hover:border-primary/30 hover:text-primary
             "
           >
-            {user ? "Dashboard" : "Log in"}
+            {isLoggedIn ? "Dashboard" : "Log in"}
             <ArrowRight className="size-3.5" />
           </Link>
         </div>

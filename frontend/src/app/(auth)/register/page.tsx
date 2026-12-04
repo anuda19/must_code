@@ -2,13 +2,15 @@
 import type { Metadata } from "next";
 import Navbar from "@/app/components/Navigation";
 import RegisterForm from "@/app/components/RegisterForm";
+import { getAuthStatus } from "@/lib/get-auth-status";
 
 export const metadata: Metadata = {
   title: "Create Your Account | Xcode Technologies",
   description: "Join Xcode Technologies and start building your future.",
 };
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+    const { isAuthenticated } = await getAuthStatus();
   return (
     <main className="relative flex flex-col bg-[var(--clay-bg)] text-[var(--clay-ink)]">
       {/* Ambient background */}
@@ -21,7 +23,7 @@ export default function RegisterPage() {
         className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[var(--clay-sage)]/60 blur-[110px]"
       />
 
-      <Navbar />
+      <Navbar isLoggedIn={isAuthenticated} />
 
       <section className="relative mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-8 px-5 py-7 sm:px-8 lg:min-h-0 lg:grid-cols-[1fr_0.88fr] lg:gap-12 lg:px-12 lg:py-5 xl:gap-20">
         {/* Left: Compact hero */}

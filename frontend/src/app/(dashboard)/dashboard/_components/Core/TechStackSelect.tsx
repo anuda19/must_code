@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { X, Plus, Code2, Search } from "lucide-react";
 import { getTechIconUrl } from "@/lib/tech.icon";
 
@@ -107,11 +106,11 @@ function TechBadgeLogo({ techName }: { techName: string }) {
   );
 }
 
-export function TechStackInput({
+export const TechStackInput = ({
   value,
   onChange,
-  selectedRole = "Frontend Developer",
-}: TechStackInputProps) {
+  selectedRole = "",
+}: TechStackInputProps) => {
   const [input, setInput] = useState("");
 
   const trimmedInput = input.trim().toLowerCase();
@@ -197,9 +196,7 @@ export function TechStackInput({
       {suggestions.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-3">
           <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            {trimmedInput && (
-              <Search className="size-3.5 text-primary" />
-            )}
+            {trimmedInput && <Search className="size-3.5 text-primary" />}
 
             {trimmedInput ? "Matching technologies" : "Quick add"}
           </div>
@@ -224,4 +221,4 @@ export function TechStackInput({
       )}
     </div>
   );
-}
+};

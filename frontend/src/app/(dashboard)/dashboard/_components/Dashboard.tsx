@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -22,64 +21,18 @@ import {
   TrendingUp,
   Video,
 } from "lucide-react";
+
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+  DashboardData,
+  getDashboardOverview,
+  Period,
+} from "@/actions/dashboard/dashboard-overview-action";
+import dynamic from "next/dynamic";
+import { formatFullDate } from "@/lib/common";
 
-import { getDashboardOverview } from "@/actions/dashboard/dashboard-overview-action";
-
-type Period = "7d" | "30d" | "90d";
-
-type DashboardData = {
-  period: Period;
-  stats: {
-    completedInterviews: number;
-    averageScore: number | null;
-    bestScore: number | null;
-    scoreChange: number | null;
-    evaluatedInPeriod: number;
-  };
-  scoreTrend: {
-    date: string;
-    score: number;
-    interviewCount: number;
-  }[];
-  skills: {
-    key: string;
-    label: string;
-    score: number | null;
-  }[];
-  recentEvaluations: {
-    id: string;
-    transcriptId: string;
-    score: number | null;
-    grade: string | null;
-    status: string;
-    evaluatedAt: string | null;
-  }[];
-};
-
-const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-  });
-
-const formatFullDate = (value: string | null) =>
-  value
-    ? new Date(value).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "Date unavailable";
-
+const DynamicChart = dynamic(() => import("./Core/AnalyticChart"), {
+  loading: () => <p>Loading...</p>,
+});
 /* =========================================
    METRIC CARD
 ========================================= */
@@ -100,12 +53,9 @@ function MetricCard({
   accent?: "primary" | "secondary" | "accent" | "success";
 }) {
   const accentStyles = {
-    primary:
-      "bg-primary/10 text-primary border-primary/20",
-    secondary:
-      "bg-secondary text-secondary-foreground border-border",
-    accent:
-      "bg-accent text-accent-foreground border-border",
+    primary: "bg-primary/10 text-primary border-primary/20",
+    secondary: "bg-secondary text-secondary-foreground border-border",
+    accent: "bg-accent text-accent-foreground border-border",
     success:
       "bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)] border-[color-mix(in_srgb,var(--success)_25%,transparent)]",
   };
@@ -116,9 +66,7 @@ function MetricCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">
-            {title}
-          </p>
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
 
           <p className="mt-4 text-3xl font-bold tracking-tight text-card-foreground sm:text-4xl">
             {value}
@@ -133,9 +81,7 @@ function MetricCard({
       </div>
 
       <div className="relative mt-5 flex min-h-7 items-center justify-between gap-2 border-t border-border pt-3">
-        <p className="text-xs leading-5 text-muted-foreground">
-          {subtitle}
-        </p>
+        <p className="text-xs leading-5 text-muted-foreground">{subtitle}</p>
 
         {change != null && (
           <span
@@ -152,7 +98,6 @@ function MetricCard({
             ) : change < 0 ? (
               <ArrowDownRight className="size-3" />
             ) : null}
-
             {change > 0 ? "+" : ""}
             {change} pts
           </span>
@@ -214,9 +159,7 @@ export default function Dashboard() {
         const response = await getDashboardOverview(period);
 
         if (!response.success || !response.data) {
-          throw new Error(
-            response.message ?? "Failed to load dashboard data.",
-          );
+          throw new Error(response.message ?? "Failed to load dashboard data.");
         }
 
         if (active) {
@@ -252,16 +195,13 @@ export default function Dashboard() {
   const averageSkillScore =
     scoredSkills.length > 0
       ? Math.round(
-          scoredSkills.reduce(
-            (total, skill) => total + (skill.score ?? 0),
-            0,
-          ) / scoredSkills.length,
+          scoredSkills.reduce((total, skill) => total + (skill.score ?? 0), 0) /
+            scoredSkills.length,
         )
       : null;
 
   return (
     <main className="w-full space-y-7 pb-10">
-
       {/* =====================================
           PERFORMANCE OVERVIEW
       ===================================== */}
@@ -288,9 +228,7 @@ export default function Dashboard() {
           <MetricCard
             title="Completed interviews"
             value={
-              loading && !data
-                ? "—"
-                : String(stats?.completedInterviews ?? 0)
+              loading && !data ? "—" : String(stats?.completedInterviews ?? 0)
             }
             subtitle="All completed evaluations"
             icon={Video}
@@ -300,9 +238,7 @@ export default function Dashboard() {
           <MetricCard
             title="Average score"
             value={
-              stats?.averageScore != null
-                ? `${stats.averageScore}/100`
-                : "—"
+              stats?.averageScore != null ? `${stats.averageScore}/100` : "—"
             }
             subtitle={`${stats?.evaluatedInPeriod ?? 0} evaluations in this period`}
             icon={Target}
@@ -312,11 +248,7 @@ export default function Dashboard() {
 
           <MetricCard
             title="Personal best"
-            value={
-              stats?.bestScore != null
-                ? `${stats.bestScore}/100`
-                : "—"
-            }
+            value={stats?.bestScore != null ? `${stats.bestScore}/100` : "—"}
             subtitle="Best score in selected period"
             icon={Award}
             accent="accent"
@@ -325,8 +257,7 @@ export default function Dashboard() {
           <MetricCard
             title="Skill dimensions"
             value={String(
-              data?.skills.filter((skill) => skill.score != null).length ??
-                0,
+              data?.skills.filter((skill) => skill.score != null).length ?? 0,
             )}
             subtitle="Dimensions with available scores"
             icon={BrainCircuit}
@@ -345,9 +276,7 @@ export default function Dashboard() {
             <p className="text-sm font-semibold text-foreground">
               Unable to load dashboard data
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {error}
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{error}</p>
           </div>
 
           <button
@@ -366,7 +295,6 @@ export default function Dashboard() {
       ===================================== */}
 
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(290px,0.8fr)]">
-
         {/* Score Progression */}
 
         <div className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
@@ -409,95 +337,7 @@ export default function Dashboard() {
                 </div>
               </div>
             ) : data?.scoreTrend.length ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={data.scoreTrend}
-                  margin={{
-                    top: 12,
-                    right: 12,
-                    left: -20,
-                    bottom: 0,
-                  }}
-                >
-                  <CartesianGrid
-                    stroke="var(--border)"
-                    strokeOpacity={0.65}
-                    vertical={false}
-                    strokeDasharray="4 5"
-                  />
-
-                  <XAxis
-                    dataKey="date"
-                    tickFormatter={formatDate}
-                    tick={{
-                      fill: "var(--muted-foreground)",
-                      fontSize: 11,
-                    }}
-                    axisLine={false}
-                    tickLine={false}
-                    minTickGap={24}
-                    tickMargin={12}
-                  />
-
-                  <YAxis
-                    domain={[0, 100]}
-                    ticks={[0, 25, 50, 75, 100]}
-                    tick={{
-                      fill: "var(--muted-foreground)",
-                      fontSize: 11,
-                    }}
-                    axisLine={false}
-                    tickLine={false}
-                    tickMargin={10}
-                  />
-
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "var(--popover)",
-                      border: "1px solid var(--border)",
-                      borderRadius: 12,
-                      color: "var(--popover-foreground)",
-                      boxShadow: "var(--shadow-dropdown)",
-                      padding: "10px 14px",
-                    }}
-                    labelStyle={{
-                      color: "var(--popover-foreground)",
-                      fontWeight: 600,
-                      marginBottom: 4,
-                    }}
-                    itemStyle={{
-                      color: "var(--brand)",
-                      fontSize: 12,
-                    }}
-                    labelFormatter={(label) =>
-                      formatFullDate(String(label))
-                    }
-                    formatter={(value) => [
-                      `${value}/100`,
-                      "Average score",
-                    ]}
-                  />
-
-                  <Line
-                    type="monotone"
-                    dataKey="score"
-                    stroke="var(--brand)"
-                    strokeWidth={2.8}
-                    dot={{
-                      r: 4,
-                      fill: "var(--brand)",
-                      stroke: "var(--card)",
-                      strokeWidth: 2,
-                    }}
-                    activeDot={{
-                      r: 7,
-                      fill: "var(--brand)",
-                      stroke: "var(--card)",
-                      strokeWidth: 3,
-                    }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              <DynamicChart data={data} />
             ) : (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <div className="grid size-14 place-items-center rounded-2xl border border-border bg-muted text-primary">
@@ -509,8 +349,8 @@ export default function Dashboard() {
                 </p>
 
                 <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
-                  Complete and evaluate an interview to start tracking
-                  your progress.
+                  Complete and evaluate an interview to start tracking your
+                  progress.
                 </p>
               </div>
             )}
@@ -555,8 +395,8 @@ export default function Dashboard() {
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Turn your feedback into progress. Practice consistently
-              and review each assessment to identify areas to improve.
+              Turn your feedback into progress. Practice consistently and review
+              each assessment to identify areas to improve.
             </p>
           </div>
 
@@ -572,8 +412,8 @@ export default function Dashboard() {
                 </p>
 
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Start a session and use your latest evaluation to
-                  decide what to focus on next.
+                  Start a session and use your latest evaluation to decide what
+                  to focus on next.
                 </p>
               </div>
             </div>
@@ -636,9 +476,7 @@ export default function Dashboard() {
 
                 <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
                   {skill.score == null ? (
-                    <span className="font-medium text-muted-foreground">
-                      —
-                    </span>
+                    <span className="font-medium text-muted-foreground">—</span>
                   ) : (
                     `${skill.score}/100`
                   )}

@@ -7,6 +7,7 @@ import InterviewPreview from "./components/Home/InterviewPreview";
 import PreparationRoadmap from "./components/Home/PreparationRoadmap";
 import FinalCTA from "./components/Home/FinalCTA";
 import Footer from "./components/Footer";
+import { getAuthStatus } from "@/lib/get-auth-status";
 
 export const metadata: Metadata = {
   title: "XCode — Personalized interview preparation for engineers",
@@ -17,10 +18,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { isAuthenticated } = await getAuthStatus();
   return (
     <>
-      <Navbar />
+      <Navbar isLoggedIn={isAuthenticated} />
       <Hero />
       <HowItWorks />
       <Features />
