@@ -22,9 +22,12 @@ model User {
 
 model RefreshToken {
   id        String       @id @default(uuid())
-  tokenHash String
+  tokenHash String       @unique
+  familyId  String?
   expiresAt DateTime
   revokedAt DateTime?
+  familyExpiresAt DateTime?
+  replacedByTokenId String?
   userId    String
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   profileId String?

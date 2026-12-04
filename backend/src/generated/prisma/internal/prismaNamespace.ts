@@ -920,8 +920,11 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const RefreshTokenScalarFieldEnum = {
   id: 'id',
   tokenHash: 'tokenHash',
+  familyId: 'familyId',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
+  familyExpiresAt: 'familyExpiresAt',
+  replacedByTokenId: 'replacedByTokenId',
   userId: 'userId',
   profileId: 'profileId',
   createdAt: 'createdAt'

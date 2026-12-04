@@ -11,7 +11,7 @@ import * as nodemailer from 'nodemailer';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
-import { createHash, randomBytes } from 'crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'crypto';
 import { RateLimiterService } from '../common/services/rate-limiter.service';
 
 @Injectable()
@@ -22,6 +22,60 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly rateLimiter: RateLimiterService,
   ) {}
+
+  private hashRefreshToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private async buildTokenPair(
+    userId: string,
+    familyId: string,
+    familyExpiresAt: Date,
+  ) {
+    const now = new Date();
+
+    const accessToken = await this.jwtService.signAsync(
+      { sub: userId },
+      {
+        secret: process.env.JWT_ACCESS_SECRET,
+        expiresIn: '1m',
+      },
+    );
+
+    const remainingSeconds = Math.floor(
+      (familyExpiresAt.getTime() - now.getTime()) / 1000,
+    );
+
+    if (remainingSeconds <= 0) {
+      throw new UnauthorizedException('Session expired. Please login again.');
+    }
+
+    const refreshTtlSeconds = Math.min(7 * 24 * 60 * 60, remainingSeconds);
+
+    const refreshToken = await this.jwtService.signAsync(
+      {
+        sub: userId,
+        jti: randomUUID(),
+      },
+      {
+        secret: process.env.JWT_REFRESH_SECRET,
+        expiresIn: refreshTtlSeconds,
+      },
+    );
+
+    return {
+      accessToken,
+      refreshToken,
+      refreshTokenRecord: {
+        tokenHash: this.hashRefreshToken(refreshToken),
+        userId,
+        familyId,
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + refreshTtlSeconds * 1000),
+        familyExpiresAt,
+      },
+    };
+  }
 
   async register(name: string, email: string, password: string) {
     const existingUser = await this.usersService.findByEmail(email);
@@ -60,83 +114,86 @@ export class AuthService {
   }
 
   async generateTokens(userId: string) {
-    const payload = {
-      sub: userId,
-    };
+    const familyId = randomUUID();
 
-    const accessToken = await this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_ACCESS_SECRET,
-      expiresIn: '15m',
-    });
+    const now = new Date();
 
-    const refreshToken = await this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_REFRESH_SECRET,
-      expiresIn: '7d',
-    });
+    const familyExpiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-    const tokenHash = await bcrypt.hash(refreshToken, 12);
+    const tokens = await this.buildTokenPair(userId, familyId, familyExpiresAt);
 
     await this.prisma.refreshToken.create({
-      data: {
-        tokenHash,
-        userId,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      },
+      data: tokens.refreshTokenRecord,
     });
 
     return {
-      accessToken,
-      refreshToken,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
     };
   }
 
   async refresh(refreshToken: string) {
-    let payload: { sub: string };
+    let payload: { sub: string; jti: string };
 
     try {
       payload = await this.jwtService.verifyAsync(refreshToken, {
         secret: process.env.JWT_REFRESH_SECRET,
       });
     } catch {
-      throw new UnauthorizedException('Invalid refresh token');
+      throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    const tokens = await this.prisma.refreshToken.findMany({
-      where: {
-        userId: payload.sub,
-        revokedAt: null,
-      },
+    const tokenHash = this.hashRefreshToken(refreshToken);
+    const now = new Date();
+
+    const storedToken = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
     });
 
-    let storedToken: (typeof tokens)[number] | undefined;
-
-    for (const token of tokens) {
-      const matches = await bcrypt.compare(refreshToken, token.tokenHash);
-
-      if (matches) {
-        storedToken = token;
-        break;
-      }
-    }
-
-    if (!storedToken) {
+    if (
+      !storedToken ||
+      storedToken.revokedAt ||
+      storedToken.userId !== payload.sub
+    ) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    if (storedToken.expiresAt < new Date()) {
+    if (storedToken.expiresAt <= now || storedToken.familyExpiresAt <= now) {
       throw new UnauthorizedException('Refresh token expired');
     }
 
-    await this.prisma.refreshToken.update({
-      where: {
-        id: storedToken.id,
-      },
-      data: {
-        revokedAt: new Date(),
-      },
+    const tokens = await this.buildTokenPair(
+      storedToken.userId,
+      storedToken.familyId,
+      storedToken.familyExpiresAt,
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      const result = await tx.refreshToken.updateMany({
+        where: {
+          id: storedToken.id,
+          revokedAt: null,
+          expiresAt: { gt: now },
+          familyExpiresAt: { gt: now },
+        },
+        data: {
+          revokedAt: now,
+        },
+      });
+
+      if (result.count !== 1) {
+        throw new UnauthorizedException('Refresh token already used');
+      }
+
+      await tx.refreshToken.create({
+        data: tokens.refreshTokenRecord,
+      });
     });
 
-    return this.generateTokens(payload.sub);
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    };
   }
 
   async logout(refreshToken: string) {
