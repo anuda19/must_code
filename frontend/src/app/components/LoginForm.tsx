@@ -14,12 +14,13 @@ import {
   Mail,
   ArrowRight,
   ShieldCheck,
+  AlertCircle,
 } from "lucide-react";
 
 import { loginSchema } from "@/lib/schema/auth";
 import { loginAction } from "@/actions/auth/auth";
 import { ROUTES } from "@/lib/routes";
-import { ErrorAlert } from "./ui/ErrorMessage";
+import SubmitButton from "./ui/CommonBtn";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -69,9 +70,17 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-[460px]">
+    <div className="w-full max-w-[460px] text-[#F5F1E9]">
       {/* Error */}
-      {error && <ErrorAlert message={error} />}
+      {error && (
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-[#FF6A14]/45 bg-[#070B0A] p-3.5 text-sm text-[#ECE7DD]"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#FF6A14]" />
+          <p>{error}</p>
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -79,13 +88,13 @@ export default function LoginForm() {
         <div className="space-y-2">
           <Label.Root
             htmlFor="email"
-            className="text-sm font-medium text-[var(--clay-ink)]"
+            className="block font-mono text-xs uppercase tracking-[0.12em] text-[#ECE7DD]/85"
           >
             Email address
           </Label.Root>
 
           <div className="relative">
-            <Mail className="absolute left-3.5 top-1/2 z-10 size-[18px] -translate-y-1/2 text-[var(--clay-subtle)] pointer-events-none" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-[18px] -translate-y-1/2 text-[#ECE7DD]/45" />
 
             <Input
               type="email"
@@ -99,7 +108,7 @@ export default function LoginForm() {
                 setFields({ ...fields, email: e.target.value });
                 if (error) setError(null);
               }}
-              className="clay-inset w-full rounded-xl border border-[var(--clay-border)] bg-[var(--clay-bg)] py-3 pl-11 pr-4 text-[var(--clay-ink)] placeholder:text-[var(--clay-subtle)] transition-all focus:border-[var(--clay-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--clay-primary)]/20"
+              className="w-full rounded-xl border border-white/15 bg-[#070B0A] py-3 pl-11 pr-4 text-sm text-[#F5F1E9] placeholder:text-[#ECE7DD]/35 transition-all focus:border-[#FF6A14] focus:outline-none focus:ring-2 focus:ring-[#FF6A14]/25"
             />
           </div>
         </div>
@@ -109,21 +118,21 @@ export default function LoginForm() {
           <div className="flex items-center justify-between">
             <Label.Root
               htmlFor="password"
-              className="text-sm font-medium text-[var(--clay-ink)]"
+              className="font-mono text-xs uppercase tracking-[0.12em] text-[#ECE7DD]/85"
             >
               Password
             </Label.Root>
 
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-[var(--clay-primary)] transition-colors hover:text-[var(--clay-coral-shadow)]"
+              className="font-mono text-xs text-[#FF6A14] transition-colors hover:text-[#F5F1E9]"
             >
               Forgot password?
             </Link>
           </div>
 
           <div className="relative">
-            <LockKeyhole className="absolute left-3.5 top-1/2 z-10 size-[18px] -translate-y-1/2 text-[var(--clay-subtle)] pointer-events-none" />
+            <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-[18px] -translate-y-1/2 text-[#ECE7DD]/45" />
 
             <Input
               type={showPassword ? "text" : "password"}
@@ -137,14 +146,14 @@ export default function LoginForm() {
                 setFields({ ...fields, password: e.target.value });
                 if (error) setError(null);
               }}
-              className="clay-inset w-full rounded-xl border border-[var(--clay-border)] bg-[var(--clay-bg)] py-3 pl-11 pr-12 text-[var(--clay-ink)] placeholder:text-[var(--clay-subtle)] transition-all focus:border-[var(--clay-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--clay-primary)]/20"
+              className="w-full rounded-xl border border-white/15 bg-[#070B0A] py-3 pl-11 pr-12 text-sm text-[#F5F1E9] placeholder:text-[#ECE7DD]/35 transition-all focus:border-[#FF6A14] focus:outline-none focus:ring-2 focus:ring-[#FF6A14]/25"
             />
 
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--clay-subtle)] transition-colors hover:text-[var(--clay-ink)]"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#ECE7DD]/50 transition-colors hover:text-[#FF6A14]"
             >
               {showPassword ? (
                 <EyeOff className="size-[18px]" />
@@ -165,42 +174,29 @@ export default function LoginForm() {
               type="checkbox"
               id="remember"
               name="remember"
-              className="size-4 cursor-pointer rounded border-[var(--clay-border)] bg-[var(--clay-bg)] accent-[var(--clay-primary)] focus:ring-[var(--clay-primary)] focus:ring-offset-0"
+              className="size-4 cursor-pointer rounded border-white/20 bg-[#070B0A] accent-[#FF6A14] focus:ring-[#FF6A14] focus:ring-offset-0"
             />
 
-            <span className="text-sm text-[var(--clay-muted)] transition-colors group-hover:text-[var(--clay-ink)]">
+            <span className="text-xs text-[#ECE7DD]/70 transition-colors group-hover:text-[#F5F1E9] sm:text-sm">
               Remember me
             </span>
           </label>
         </div>
 
-        {/* Submit */}
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="clay-button-shadow flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--clay-primary)]/40 bg-[var(--clay-primary)] px-4 py-3 font-semibold text-[var(--clay-primary-ink)] transition-all duration-300 hover:bg-[var(--clay-primary-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--clay-primary)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isPending ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              Signing in...
-            </>
-          ) : (
-            <>
-              Sign in to your account
-              <ArrowRight className="size-4" />
-            </>
-          )}
-        </Button>
+        <SubmitButton
+          isPending={isPending}
+          label="Log in to your account"
+          pendingLabel="logging in..."
+        />
       </form>
 
       {/* Register */}
-      <div className="mt-7 border-t border-[var(--clay-border)] pt-6">
-        <p className="text-center text-sm text-[var(--clay-muted)]">
+      <div className="mt-7 border-t border-white/10 pt-6">
+        <p className="text-center text-sm text-[#ECE7DD]/70">
           Don&apos;t have an account?{" "}
           <Link
             href={ROUTES.register}
-            className="font-semibold text-[var(--clay-primary)] transition-colors hover:text-[var(--clay-coral-shadow)]"
+            className="font-semibold text-[#FF6A14] transition-colors hover:text-[#F5F1E9]"
           >
             Create an account
           </Link>
@@ -208,8 +204,8 @@ export default function LoginForm() {
       </div>
 
       {/* Security note */}
-      <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[var(--clay-subtle)]">
-        <ShieldCheck className="size-4 text-[var(--clay-sage-ink)]" />
+      <div className="mt-6 flex items-center justify-center gap-2 font-mono text-[11px] text-[#ECE7DD]/55">
+        <ShieldCheck className="size-4 text-[#FF6A14]" />
         Secure authentication. Your data stays protected.
       </div>
     </div>

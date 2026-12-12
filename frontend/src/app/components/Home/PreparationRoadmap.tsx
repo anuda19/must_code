@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   AudioLines,
+  Book,
+  BookImage,
   BrainCircuit,
   CheckCircle2,
   ClipboardCheck,
@@ -11,43 +13,54 @@ import {
 } from "lucide-react";
 
 import { ROUTES } from "@/lib/routes";
+import LinkTag from "../ui/LinkTag";
+import Backdrop from "../ui/Backdrop";
 
 const evaluationAreas = [
   {
     icon: Code2,
     title: "Technical accuracy",
-    description: "Correctness and understanding of technical concepts.",
+    description: "Correctness and command of core technical concepts.",
   },
   {
     icon: BrainCircuit,
     title: "Problem-solving",
-    description: "How you approach problems and develop solutions.",
+    description:
+      "How you approach unfamiliar problems and structure solutions.",
   },
   {
     icon: MessageSquareText,
     title: "Communication",
-    description: "How clearly you explain your reasoning.",
+    description: "How clearly and naturally you explain your reasoning.",
   },
   {
     icon: Target,
     title: "Relevance and depth",
     description:
-      "How well your answers address the question and demonstrate understanding.",
+      "How well your answers address the prompt and show real understanding.",
+    accent: true,
+  },
+  {
+    icon: BookImage,
+    title: "Your interview conversation",
+    description:
+      "Revisit your saved responses and review the discussion behind your evaluation.",
+    accent: true,
   },
 ];
 
 const improvementPoints = [
   {
     title: "Understand your strengths",
-    text: "See which parts of your technical interview demonstrate strong understanding.",
+    text: "See which parts of your technical interview show strong, steady understanding.",
   },
   {
     title: "Identify improvement areas",
-    text: "Recognize gaps in technical knowledge, problem-solving, and communication.",
+    text: "Spot gaps in technical knowledge, problem framing, or communication.",
   },
   {
     title: "Review your past sessions",
-    text: "Use saved evaluations and interview conversations to reflect on your progress.",
+    text: "Use saved evaluations and transcripts to reflect on how you grow over time.",
   },
 ];
 
@@ -55,137 +68,109 @@ export default function PreparationRoadmap() {
   return (
     <section
       id="evaluation"
-      className="overflow-hidden border-t border-border bg-background px-5 py-20 text-foreground sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+      className="relative overflow-hidden border-[var(--hud-border)] px-5 py-20 text-[var(--foreground)] sm:px-8 sm:py-24 lg:px-14 lg:py-10"
     >
-      <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        {/* Evaluation Preview */}
+      <Backdrop/>
+      <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        {/* Evaluation Preview Card */}
         <div className="order-2 lg:order-1">
-          <div className="relative rounded-2xl border border-border bg-card p-5 shadow-xl shadow-primary/5 sm:p-7">
-            <div className="pointer-events-none absolute -left-12 -top-12 size-48 rounded-full bg-primary/10 blur-[70px]" />
-
-            {/* Preview Header */}
-            <div className="relative flex items-center justify-between gap-3 border-b border-border pb-5">
+          <div className="engineering-panel relative rounded-3xl p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-7">
+            <div className="relative flex items-center justify-between gap-3 border-b border-[var(--hud-border)] pb-5">
               <div>
-                <p className="text-[10px] font-bold tracking-[0.17em] text-primary">
-                  INTERVIEW REPORT
-                </p>
-
-                <h3 className="mt-2 text-lg font-bold text-card-foreground">
+                <p className="eyebrow text-[10px]">Interview report</p>
+                <h3 className="mt-2 text-lg font-extrabold tracking-tight text-[var(--porcelain-bright)]">
                   Performance evaluation
                 </h3>
-
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Understand your interview performance
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                  Look beyond a single score to see how you answered
                 </p>
               </div>
 
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--hud-border)] bg-[var(--secondary)] text-[var(--accent)]">
                 <ClipboardCheck className="size-5" />
               </div>
             </div>
 
-            {/* Evaluation Areas */}
             <div className="relative mt-6 space-y-3">
-              {evaluationAreas.map((item, index) => {
+              {evaluationAreas.map((item) => {
                 const Icon = item.icon;
 
                 return (
                   <div
                     key={item.title}
-                    className="flex items-center gap-3 rounded-xl border border-border bg-background p-3.5 transition-colors hover:border-primary/30 sm:gap-4 sm:p-4"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[var(--hud-border)] bg-[var(--secondary)]/65 p-3.5 transition-colors hover:border-[var(--porcelain)]/30 sm:gap-4 sm:p-4"
                   >
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/10 text-primary">
-                      <Icon className="size-4.5" strokeWidth={1.8} />
+                    <div
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent)]/40 bg-[var(--hud-accent-soft)] text-[var(--accent)]`}
+                    >
+                      <Icon className="size-4.5" strokeWidth={1.85} />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-foreground">
+                      <h4 className="text-sm font-bold text-[var(--porcelain-bright)]">
                         {item.title}
                       </h4>
-
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      <p className="mt-1 text-xs leading-5 text-[var(--muted-foreground)]">
                         {item.description}
                       </p>
                     </div>
 
                     <CheckCircle2
-                      className="size-4 shrink-0 text-primary"
-                      aria-label={`Evaluation area ${index + 1}`}
+                      className={`size-4 shrink-0 text-[var(--accent)]`}
                     />
                   </div>
                 );
               })}
             </div>
 
-            {/* Transcript Preview */}
-            <div className="relative mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
-              <div className="flex items-center gap-2 text-primary">
-                <AudioLines className="size-4" />
-                <p className="text-xs font-bold">
-                  Your interview conversation
-                </p>
-              </div>
-
-              <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                Revisit your saved responses and review the discussion behind
-                your evaluation.
-              </p>
-            </div>
-
-            <div className="relative mt-5 flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
-              <CheckCircle2 className="size-5 shrink-0 text-primary" />
-              <p className="text-xs font-semibold leading-5 text-foreground">
+            <div className="relative mt-5 flex items-center gap-3 rounded-2xl border border-[var(--accent)]/35 bg-[var(--hud-accent-soft)] p-3.5">
+              <CheckCircle2 className="size-5 shrink-0 text-[var(--accent)]" />
+              <p className="text-xs font-semibold leading-5 text-[var(--porcelain-bright)]">
                 Turn feedback into a more focused next practice session.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content Column */}
         <div className="order-1 lg:order-2">
-          <p className="text-xs font-bold tracking-[0.2em] text-primary">
-            UNDERSTAND YOUR PERFORMANCE
-          </p>
+          <p className="eyebrow">Understand your performance</p>
 
-          <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.05em] sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-3xl font-black uppercase leading-[0.98] tracking-[-0.03em] text-[var(--porcelain-bright)] sm:text-4xl lg:text-5xl">
             Know what went well.
             <br />
-            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-              Know what to improve.
-            </span>
+            <span className="text-[var(--accent)]">Know what to improve.</span>
           </h2>
 
-          <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
+          <p className="mt-5 max-w-lg text-sm leading-7 text-[var(--muted-foreground)] sm:text-base">
             Finishing an interview is only part of the process. Understanding
             your answers is what helps you improve. XCode evaluates different
             aspects of your interview so you can look beyond a single score.
           </p>
 
-          <div className="mt-8 space-y-5">
+          <div className="mt-8 space-y-4">
             {improvementPoints.map((item) => (
-              <div key={item.title} className="flex gap-3.5">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-
+              <div
+                key={item.title}
+                className="hud-card flex items-start gap-3.5 rounded-2xl p-4"
+              >
+                <span className="mt-2 size-2 shrink-0 rounded-full bg-[var(--accent)]" />
                 <div>
-                  <h3 className="text-sm font-bold text-foreground">
+                  <h3 className="text-sm font-bold text-[var(--porcelain-bright)]">
                     {item.title}
                   </h3>
-
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  <p className="mt-1 text-sm leading-6 text-[var(--muted-foreground)]">
                     {item.text}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-
-          <Link
+          <LinkTag
             href={ROUTES.register}
-            className="group mt-9 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-bold text-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-lg hover:shadow-primary/5 active:translate-y-0"
-          >
-            Start your interview preparation
-            <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-1" />
-          </Link>
+            label="Start your interview preparation"
+            className="mt-8 px-10 py-5"
+          />
         </div>
       </div>
     </section>

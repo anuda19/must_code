@@ -10,7 +10,7 @@ import { Label } from "@/app/components/ui/Label";
 import { toast } from "@/components/ui/toast";
 import { userProfileSchema } from "@/lib/schema/user-profile.schema";
 import { FieldError } from "@/app/components/ui/ErrorMsg";
-import { Interview } from "@/app/(dashboard)/interview/_components/Interview";
+import { Interview } from "@/app/(dashboard)/(user)/_components/Interview";
 import { Input } from "@/app/components/ui/TextInput";
 import { useUser } from "@/hooks/useUser";
 import { useQueryClient } from "@tanstack/react-query";

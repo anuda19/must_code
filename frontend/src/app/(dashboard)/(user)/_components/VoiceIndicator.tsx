@@ -1,5 +1,5 @@
 import { useIsSpeaking } from "@livekit/components-react";
-import { ConnectionState, type Participant } from "livekit-client";
+import { type Participant } from "livekit-client";
 import { AudioLines, Bot, UserRound } from "lucide-react";
 
 function VoiceIndicator({

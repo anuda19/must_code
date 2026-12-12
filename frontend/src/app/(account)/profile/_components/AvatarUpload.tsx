@@ -348,7 +348,6 @@
 //     </div>
 //   );
 // }
-
 "use client";
 
 import { useState, type ChangeEvent } from "react";
@@ -411,7 +410,6 @@ export default function AvatarUpload({
     setError(null);
     setImageLoadError(false);
 
-    // Generate and display the selected image immediately.
     const reader = new FileReader();
 
     reader.onload = async () => {
@@ -421,7 +419,6 @@ export default function AvatarUpload({
       }
 
       setPreview(reader.result);
-
       setIsUploading(true);
 
       try {
@@ -456,9 +453,11 @@ export default function AvatarUpload({
   return (
     <div className="flex flex-col items-center text-center">
       <div className="relative mb-5">
-        <div className="absolute -inset-3 rounded-3xl bg-[var(--clay-peach)]/70 blur-xl" />
+        {/* Ambient 10% Kumquat & Mallard Glow */}
+        <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-[var(--accent-glow)] blur-xl" />
 
-        <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-2xl font-bold text-[var(--clay-ink)] clay-raised">
+        {/* 30% Elevated Glass Surface */}
+        <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-[var(--glass-border)] bg-[var(--glass-surface)] text-2xl font-bold text-[var(--porcelain-bright)] shadow-lg backdrop-blur-md">
           {currentAvatar && !imageLoadError ? (
             <img
               key={currentAvatar}
@@ -491,23 +490,23 @@ export default function AvatarUpload({
             onClick={() =>
               document.getElementById("avatar-upload")?.click()
             }
-            className="mb-4 h-9 gap-2 rounded-xl border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-xs text-[var(--clay-ink)] hover:bg-[var(--clay-peach)]"
+            className="mb-4 h-9 gap-2 rounded-xl border-[var(--glass-border)] bg-[var(--secondary)] text-xs font-medium text-[var(--porcelain-bright)] transition-colors hover:border-[var(--primary)]/50 hover:bg-[var(--accent-soft)] hover:text-[var(--kumquat-bright)] focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
             {isUploading ? (
-              <LoaderCircle className="size-4 animate-spin" />
+              <LoaderCircle className="size-4 animate-spin text-[var(--primary)]" />
             ) : (
-              <Camera className="size-4" />
+              <Camera className="size-4 text-[var(--primary)]" />
             )}
 
             {isUploading ? "Uploading..." : "Change picture"}
           </Button>
 
-          <p className="mb-2 text-[11px] text-[var(--clay-subtle)]">
+          <p className="mb-2 text-[11px] text-[var(--muted-foreground)]">
             JPG, PNG or WebP · Maximum 5 MB
           </p>
 
           {error && (
-            <p className="mb-3 text-xs text-[var(--clay-coral-shadow)]">
+            <p className="mb-3 rounded-lg border border-[var(--primary)]/30 bg-[var(--accent-soft)] px-2.5 py-1 text-xs text-[var(--kumquat-bright)]">
               {error}
             </p>
           )}

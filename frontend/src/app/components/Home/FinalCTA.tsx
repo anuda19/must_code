@@ -1,54 +1,61 @@
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   BotMessageSquare,
   Goal,
+  ShieldCheck,
 } from "lucide-react";
 
 import { ROUTES } from "@/lib/routes";
+import Backdrop from "../ui/Backdrop";
+import LinkTag from "../ui/LinkTag";
 
 export default function FinalCTA() {
   return (
-    <section className="border-t border-border bg-background px-5 py-20 text-foreground sm:px-8 lg:px-12 lg:py-28">
-      <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-primary/20 bg-card px-6 py-14 shadow-xl shadow-primary/5 sm:px-12 sm:py-20">
-        {/* Ambient accents */}
-        <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-primary/15 blur-[90px]" />
-        <div className="pointer-events-none absolute -bottom-40 left-1/2 size-80 -translate-x-1/2 rounded-full bg-accent/60 blur-[100px]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-transparent" />
-
-        <div className="relative mx-auto max-w-2xl text-center">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-lg shadow-primary/10">
-            <BotMessageSquare className="size-6" strokeWidth={1.8} />
+    <section
+      id="start-interview"
+      className="relative overflow-hidden border-[var(--glass-border)] px-5 py-20 text-[var(--foreground)] sm:px-8 lg:px-14 lg:py-28"
+    >
+      <div className="glass-panel relative mx-auto max-w-[1400px] overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20">
+        <Backdrop />
+        <div className="relative z-10 mx-auto max-w-2xl text-center">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]">
+            <BotMessageSquare className="size-6" strokeWidth={1.9} />
           </div>
 
-          <p className="mt-7 text-xs font-bold tracking-[0.2em] text-primary">
-            YOUR NEXT INTERVIEW STARTS HERE
-          </p>
+          <p className="eyebrow mt-7">Your next interview starts here</p>
 
-          <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.05em] sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 text-3xl font-black uppercase leading-[0.96] tracking-[-0.03em] text-[var(--porcelain-bright)] sm:text-4xl lg:text-5xl">
             Don&apos;t just prepare.
             <br />
-            <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            <span className="text-[var(--accent)]">
               Practice like it matters.
             </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-[var(--muted-foreground)] sm:text-base">
             Build your interview profile, have a real-time conversation with
             your AI interviewer, and discover where you can improve.
           </p>
 
-          <Link
+          {/* <Link
             href={ROUTES.register}
-            className="group mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl hover:shadow-primary/25 active:translate-y-0"
+            className="group mt-8 inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-7 py-3 text-sm font-extrabold text-[var(--accent-btn)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--kumquat-bright)] active:translate-y-0"
           >
-            Build my interview profile
-            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </Link>
+            <span>Build my interview profile</span>
+            <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link> */}
+          <LinkTag href={ROUTES.register} label="Build my interview profile" className="mt-4" />
 
-          <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground">
-            <Goal className="size-3.5 text-primary" />
-            Start with your goals. Improve with every practice session.
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[var(--muted-foreground)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Goal className="size-3.5 text-[var(--accent)]" />
+              Start with your goals. Improve with every practice session.
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="size-3.5 text-[var(--accent)]" />
+              Structured AI evaluation after every round
+            </span>
           </div>
         </div>
       </div>

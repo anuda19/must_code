@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
-  Activity,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
@@ -11,14 +11,9 @@ import {
   BarChart3,
   BrainCircuit,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
+  Compass,
   LoaderCircle,
-  MessageSquareText,
-  RefreshCw,
-  Sparkles,
   Target,
-  TrendingUp,
   Video,
 } from "lucide-react";
 
@@ -27,118 +22,154 @@ import {
   getDashboardOverview,
   Period,
 } from "@/actions/dashboard/dashboard-overview-action";
-import dynamic from "next/dynamic";
 import { formatFullDate } from "@/lib/common";
 
-const DynamicChart = dynamic(() => import("./Core/AnalyticChart"), {
-  loading: () => <p>Loading...</p>,
+const DynamicTrendChart = dynamic(() => import("./Core/AnalyticChart"), {
+  loading: () => (
+    <div className="grid h-full place-items-center">
+      <LoaderCircle className="size-6 animate-spin text-[var(--accent)]" />
+    </div>
+  ),
 });
+
+const DynamicRadarChart = dynamic(() => import("./Core/SkillRadarChart"), {
+  loading: () => (
+    <div className="grid h-full place-items-center">
+      <LoaderCircle className="size-6 animate-spin text-[var(--accent)]" />
+    </div>
+  ),
+});
+
 /* =========================================
-   METRIC CARD
+   BENTO STAT TILE
 ========================================= */
 
-function MetricCard({
-  title,
+function BentoStatTile({
+  label,
   value,
-  subtitle,
+  sublabel,
   icon: Icon,
   change,
-  accent = "primary",
+  featured = false,
 }: {
-  title: string;
+  label: string;
   value: string;
-  subtitle: string;
+  sublabel: string;
   icon: typeof Video;
   change?: number | null;
-  accent?: "primary" | "secondary" | "accent" | "success";
+  featured?: boolean;
 }) {
-  const accentStyles = {
-    primary: "bg-primary/10 text-primary border-primary/20",
-    secondary: "bg-secondary text-secondary-foreground border-border",
-    accent: "bg-accent text-accent-foreground border-border",
-    success:
-      "bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)] border-[color-mix(in_srgb,var(--success)_25%,transparent)]",
-  };
-
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[var(--shadow-dropdown)] sm:p-6">
-      <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-primary/5 blur-3xl transition-transform duration-500 group-hover:scale-150" />
-
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-
-          <p className="mt-4 text-3xl font-bold tracking-tight text-card-foreground sm:text-4xl">
-            {value}
-          </p>
-        </div>
-
-        <div
-          className={`grid size-11 shrink-0 place-items-center rounded-xl border transition-transform duration-300 group-hover:scale-110 ${accentStyles[accent]}`}
+    <div
+      className={`flex flex-col justify-between rounded-3xl border p-5 transition-colors duration-200 sm:p-6 "border-[var(--border)] bg-[var(--surface)]/90 text-[var(--porcelain-bright)] hover:border-[var(--foreground)]/25`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`text-xs font-semibold tracking-wide ${
+            featured ? "text-[var(--accent-btn)]/85" : "text-[var(--muted-foreground)]"
+          }`}
         >
-          <Icon className="size-5" strokeWidth={1.8} />
-        </div>
+          {label}
+        </span>
+
+        <span
+          className={`grid size-9 place-items-center rounded-full border ${
+            featured
+              ? "border-[var(--accent-btn)]/25 bg-[var(--accent-btn)]/10 text-[var(--accent-btn)]"
+              : "border-[var(--border)] bg-[var(--background)] text-[var(--accent)]"
+          }`}
+        >
+          <Icon className="size-4" />
+        </span>
       </div>
 
-      <div className="relative mt-5 flex min-h-7 items-center justify-between gap-2 border-t border-border pt-3">
-        <p className="text-xs leading-5 text-muted-foreground">{subtitle}</p>
+      <div className="my-4 flex items-baseline justify-between gap-2">
+        <span className="text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">
+          {value}
+        </span>
 
         {change != null && (
           <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
-              change > 0
-                ? "bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]"
-                : change < 0
-                  ? "bg-destructive/10 text-destructive"
-                  : "bg-muted text-muted-foreground"
+            className={`inline-flex items-center gap-0.5 rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${
+              featured
+                ? "bg-[var(--accent-btn)]/15 text-[var(--accent-btn)]"
+                : change > 0
+                  ? "bg-[var(--accent)]/15 text-[var(--accent)]"
+                  : "bg-[var(--background)] text-[var(--muted-foreground)]"
             }`}
           >
             {change > 0 ? (
-              <ArrowUpRight className="size-3" />
+              <ArrowUpRight className="size-3.5" />
             ) : change < 0 ? (
-              <ArrowDownRight className="size-3" />
+              <ArrowDownRight className="size-3.5" />
             ) : null}
-            {change > 0 ? "+" : ""}
-            {change} pts
+            {change > 0 ? `+${change}` : change}
           </span>
         )}
+      </div>
+
+      <p
+        className={`text-xs ${
+          featured ? "text-[var(--accent-btn)]/85" : "text-[var(--muted-foreground)]"
+        }`}
+      >
+        {sublabel}
+      </p>
+    </div>
+  );
+}
+
+/* =========================================
+   RADIAL PROGRESS GAUGE (SEMI-ARC BENTO)
+========================================= */
+
+function RadialScoreGauge({ score }: { score: number | null }) {
+  const safeScore = score != null ? Math.min(100, Math.max(0, score)) : 0;
+  const radius = 64;
+  const circumference = Math.PI * radius;
+  const dashOffset = circumference - (safeScore / 100) * circumference;
+
+  return (
+    <div className="flex flex-col items-center justify-center py-2">
+      <svg
+        viewBox="0 0 160 96"
+        className="w-full max-w-[200px] overflow-visible"
+        role="img"
+        aria-label="Average skill readiness gauge"
+      >
+        <path
+          d="M 16 82 A 64 64 0 0 1 144 82"
+          fill="none"
+          stroke="var(--border)"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 16 82 A 64 64 0 0 1 144 82"
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-700"
+        />
+      </svg>
+
+      <div className="-mt-9 text-center">
+        <p className="text-3xl font-extrabold tabular-nums text-[var(--porcelain-bright)]">
+          {score != null ? `${score}%` : "—"}
+        </p>
+        <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+          Composite Skill Index
+        </p>
       </div>
     </div>
   );
 }
 
 /* =========================================
-   SECTION HEADING
-========================================= */
-
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-        {eyebrow}
-      </p>
-
-      <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-        {title}
-      </h2>
-
-      <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-        {description}
-      </p>
-    </div>
-  );
-}
-
-/* =========================================
-   DASHBOARD
+   DASHBOARD BENTO WORKSPACE
 ========================================= */
 
 export default function Dashboard() {
@@ -185,10 +216,9 @@ export default function Dashboard() {
     return () => {
       active = false;
     };
-  }, [period, retry]);
+  }, [period]);
 
   const stats = data?.stats;
-
   const scoredSkills =
     data?.skills.filter((skill) => skill.score != null) ?? [];
 
@@ -201,123 +231,71 @@ export default function Dashboard() {
       : null;
 
   return (
-    <main className="w-full space-y-7 pb-10">
-      {/* =====================================
-          PERFORMANCE OVERVIEW
-      ===================================== */}
+    <main className="space-y-4 pb-12">
+      {/* Row 1: 4-Card Bento KPI Strip */}
+      <section
+        aria-label="Performance summary"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <BentoStatTile
+          label="Completed Interviews"
+          value={
+            loading && !data ? "—" : String(stats?.completedInterviews ?? 0)
+          }
+          sublabel="All evaluated sessions"
+          icon={Video}
+          featured
+        />
 
-      <section>
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-              Overview
-            </p>
+        <BentoStatTile
+          label="Average Score"
+          value={
+            stats?.averageScore != null ? `${stats.averageScore}/100` : "—"
+          }
+          sublabel={`${stats?.evaluatedInPeriod ?? 0} evaluations in ${period}`}
+          icon={Target}
+          change={stats?.scoreChange}
+        />
 
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              Your performance
-            </h2>
-          </div>
+        <BentoStatTile
+          label="Personal Best"
+          value={stats?.bestScore != null ? `${stats.bestScore}/100` : "—"}
+          sublabel={`Highest score in ${period}`}
+          icon={Award}
+        />
 
-          <span className="hidden items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-[11px] font-medium text-muted-foreground sm:inline-flex">
-            <Activity className="size-3.5 text-primary" />
-            Performance metrics
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-          <MetricCard
-            title="Completed interviews"
-            value={
-              loading && !data ? "—" : String(stats?.completedInterviews ?? 0)
-            }
-            subtitle="All completed evaluations"
-            icon={Video}
-            accent="primary"
-          />
-
-          <MetricCard
-            title="Average score"
-            value={
-              stats?.averageScore != null ? `${stats.averageScore}/100` : "—"
-            }
-            subtitle={`${stats?.evaluatedInPeriod ?? 0} evaluations in this period`}
-            icon={Target}
-            change={stats?.scoreChange}
-            accent="success"
-          />
-
-          <MetricCard
-            title="Personal best"
-            value={stats?.bestScore != null ? `${stats.bestScore}/100` : "—"}
-            subtitle="Best score in selected period"
-            icon={Award}
-            accent="accent"
-          />
-
-          <MetricCard
-            title="Skill dimensions"
-            value={String(
-              data?.skills.filter((skill) => skill.score != null).length ?? 0,
-            )}
-            subtitle="Dimensions with available scores"
-            icon={BrainCircuit}
-            accent="secondary"
-          />
-        </div>
+        <BentoStatTile
+          label="Skill Dimensions"
+          value={String(scoredSkills.length)}
+          sublabel={`${data?.skills.length ?? 0} total rubric pillars`}
+          icon={BrainCircuit}
+        />
       </section>
 
-      {/* =====================================
-          ERROR STATE
-      ===================================== */}
+      {/* Row 2: Main Bento Grid (Score Progression + Radar Balance + Radial Gauge) */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-5 sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-[var(--porcelain-bright)]">
+                Score Progression
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                Performance trend across your selected timeframe
+              </p>
+            </div>
 
-      {error && (
-        <div className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              Unable to load dashboard data
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">{error}</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setRetry((value) => value + 1)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
-          >
-            <RefreshCw className="size-3.5" />
-            Try again
-          </button>
-        </div>
-      )}
-
-      {/* =====================================
-          ANALYTICS
-      ===================================== */}
-
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(290px,0.8fr)]">
-        {/* Score Progression */}
-
-        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
-          <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-primary/5 blur-3xl" />
-
-          <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-            <SectionHeading
-              eyebrow="Analytics"
-              title="Score progression"
-              description="Track how your interview performance changes over time."
-            />
-
-            <div className="flex w-fit shrink-0 items-center gap-1 rounded-xl border border-border bg-muted/70 p-1">
+            <div className="flex items-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-1">
               {(["7d", "30d", "90d"] as const).map((value) => (
                 <button
                   type="button"
                   key={value}
                   onClick={() => setPeriod(value)}
                   aria-pressed={period === value}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                     period === value
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-card hover:text-foreground"
+                      ? "bg-[var(--accent)] text-[var(--accent-btn)]"
+                      : "text-[var(--muted-foreground)] hover:text-[var(--porcelain-bright)]"
                   }`}
                 >
                   {value}
@@ -326,270 +304,214 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="relative mt-7 h-[280px] w-full">
+          <div className="my-4 h-[260px] w-full">
             {loading && !data ? (
               <div className="grid h-full place-items-center">
-                <div className="flex flex-col items-center gap-3">
-                  <LoaderCircle className="size-7 animate-spin text-primary" />
-                  <p className="text-xs text-muted-foreground">
-                    Loading your analytics...
-                  </p>
-                </div>
+                <LoaderCircle className="size-6 animate-spin text-[var(--accent)]" />
               </div>
             ) : data?.scoreTrend.length ? (
-              <DynamicChart data={data} />
+              <DynamicTrendChart data={data} />
             ) : (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="grid size-14 place-items-center rounded-2xl border border-border bg-muted text-primary">
-                  <BarChart3 className="size-6" />
-                </div>
-
-                <p className="mt-4 text-sm font-semibold text-foreground">
+              <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)]/50 px-4 text-center">
+                <BarChart3 className="size-5 text-[var(--accent)]" />
+                <p className="mt-2.5 text-sm font-semibold text-[var(--porcelain-bright)]">
                   No scores for this period yet
                 </p>
-
-                <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">
-                  Complete and evaluate an interview to start tracking your
-                  progress.
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                  Complete and evaluate an interview to see your curve.
                 </p>
               </div>
             )}
           </div>
 
-          <div className="relative mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="size-2.5 rounded-full bg-primary" />
-              Average evaluation score
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <CalendarDays className="size-3.5" />
-              Selected period: {period}
-            </div>
+          <div className="flex items-center justify-between border-t border-[var(--border)] pt-3.5 text-xs text-[var(--muted-foreground)]">
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-[var(--accent)]" />
+              Evaluation score
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-3.5 text-[var(--accent)]" />
+              {period}
+            </span>
           </div>
         </div>
 
-        {/* Practice Card */}
-
-        <aside className="group relative flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-primary/20 bg-card p-6 shadow-[var(--shadow-card)] transition-all duration-300 hover:border-primary/40 sm:p-7">
-          <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-primary/10 blur-3xl transition-transform duration-500 group-hover:scale-125" />
-
-          <div className="pointer-events-none absolute -bottom-20 -left-20 size-56 rounded-full bg-accent/40 blur-3xl" />
-
-          <div className="relative">
-            <div className="flex items-center justify-between gap-3">
-              <div className="grid size-12 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                <MessageSquareText className="size-5" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+          <div className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold tracking-tight text-[var(--porcelain-bright)]">
+                  Competency Radar
+                </h2>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Multi-axis skill distribution
+                </p>
               </div>
-
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                <Sparkles className="size-3" />
-                Keep growing
+              <span className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent)]">
+                <Compass className="size-4" />
               </span>
             </div>
 
-            <h2 className="mt-7 text-2xl font-bold leading-tight tracking-tight text-card-foreground">
-              Ready for your
-              <br />
-              next interview?
-            </h2>
-
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              Turn your feedback into progress. Practice consistently and review
-              each assessment to identify areas to improve.
-            </p>
-          </div>
-
-          <div className="relative mt-7 rounded-xl border border-border bg-muted/50 p-4">
-            <div className="flex items-start gap-3">
-              <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                <Clock3 className="size-4" />
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Your practice plan
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Start a session and use your latest evaluation to decide what
-                  to focus on next.
-                </p>
-              </div>
+            <div className="mt-3 h-[210px] w-full">
+              {loading && !data ? (
+                <div className="grid h-full place-items-center">
+                  <LoaderCircle className="size-5 animate-spin text-[var(--accent)]" />
+                </div>
+              ) : scoredSkills.length >= 3 ? (
+                <DynamicRadarChart skills={data?.skills ?? []} />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)]/50 px-3 text-center">
+                  <p className="text-xs font-semibold text-[var(--porcelain-bright)]">
+                    Radar unlocks with 3+ scored skills
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">
+                    Evaluate more sessions to map your footprint.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="relative mt-auto flex items-center gap-2 pt-6 text-xs font-medium text-muted-foreground">
-            <CheckCircle2 className="size-4 shrink-0 text-[var(--success)]" />
-            Review your feedback after each session
+          <div className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold tracking-tight text-[var(--porcelain-bright)]">
+                Skill Readiness
+              </h2>
+              <span className="text-xs font-semibold text-[var(--muted-foreground)]">
+                {scoredSkills.length} axes
+              </span>
+            </div>
+
+            <RadialScoreGauge score={averageSkillScore} />
           </div>
-        </aside>
+        </div>
       </section>
 
-      {/* =====================================
-          SKILL BREAKDOWN
-      ===================================== */}
-
-      <section className="overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <SectionHeading
-            eyebrow="Your strengths"
-            title="Skill breakdown"
-            description="Average scores across your completed evaluations in this period."
-          />
-
-          {averageSkillScore != null && (
-            <div className="flex w-fit items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--success)_25%,transparent)] bg-[color-mix(in_srgb,var(--success)_8%,transparent)] px-4 py-2.5">
-              <div className="grid size-9 place-items-center rounded-lg bg-card text-[var(--success)]">
-                <TrendingUp className="size-4" />
-              </div>
-
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Average skill score
-                </p>
-
-                <p className="text-lg font-bold text-foreground">
-                  {averageSkillScore}
-                  <span className="ml-0.5 text-xs font-medium text-muted-foreground">
-                    /100
-                  </span>
-                </p>
-              </div>
+      {/* Row 3: Skill Breakdown Bento + Recent Evaluations Bento */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-5 sm:p-6 lg:col-span-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-[var(--porcelain-bright)]">
+                Skill Breakdown
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                Average rubric scores across evaluated sessions
+              </p>
             </div>
-          )}
-        </div>
+          </div>
 
-        <div className="grid grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-2">
-          {(data?.skills ?? []).map((skill, index) => (
-            <div key={skill.key} className="group">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-muted text-[10px] font-bold text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <span className="truncate text-sm font-semibold text-foreground">
+          <div className="space-y-4">
+            {(data?.skills ?? []).map((skill) => (
+              <div
+                key={skill.key}
+                className="rounded-2xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5"
+              >
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-semibold text-[var(--porcelain-bright)]">
                     {skill.label}
                   </span>
+                  <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--foreground)]">
+                    {skill.score == null ? "—" : `${skill.score}/100`}
+                  </span>
                 </div>
 
-                <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
-                  {skill.score == null ? (
-                    <span className="font-medium text-muted-foreground">—</span>
-                  ) : (
-                    `${skill.score}/100`
+                <div className="h-2 overflow-hidden rounded-full bg-[var(--surface)]">
+                  {skill.score != null && (
+                    <div
+                      className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, skill.score))}%`,
+                      }}
+                    />
                   )}
-                </span>
+                </div>
               </div>
+            ))}
+          </div>
 
-              <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                {skill.score != null && (
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-700 ease-out group-hover:brightness-110"
-                    style={{
-                      width: `${Math.min(100, Math.max(0, skill.score))}%`,
-                    }}
-                  />
-                )}
+          {!loading &&
+            !error &&
+            data &&
+            data.skills.every((skill) => skill.score == null) && (
+              <div className="mt-4 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)]/50 p-6 text-center">
+                <p className="text-sm font-semibold text-[var(--porcelain-bright)]">
+                  Skill scores will appear here
+                </p>
+                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                  Complete an interview evaluation to see your breakdown.
+                </p>
               </div>
-            </div>
-          ))}
+            )}
         </div>
 
-        {!loading &&
-          !error &&
-          data &&
-          data.skills.every((skill) => skill.score == null) && (
-            <div className="mt-5 rounded-xl border border-dashed border-border bg-muted/40 px-5 py-7 text-center">
-              <BrainCircuit className="mx-auto size-6 text-muted-foreground" />
-
-              <p className="mt-2 text-sm font-semibold text-foreground">
-                Skill scores will appear here
+        {/* Recent Evaluations (6 cols) */}
+        <div className="flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--surface)]/90 p-5 sm:p-6 lg:col-span-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-[var(--porcelain-bright)]">
+                Recent Evaluations
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                Latest saved mock interview assessments
               </p>
+            </div>
+            <span className="grid size-9 place-items-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]">
+              <CalendarDays className="size-4" />
+            </span>
+          </div>
 
-              <p className="mt-1 text-xs text-muted-foreground">
-                Complete an interview evaluation to see your skill breakdown.
+          {data?.recentEvaluations.length ? (
+            <div className="flex-1 space-y-3">
+              {data.recentEvaluations.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/mock-interviews/evaluation/${item.id}`}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5 transition-colors hover:border-[var(--accent)]/60"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
+                      <Video className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[var(--porcelain-bright)]">
+                        Interview assessment
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                        {formatFullDate(item.evaluatedAt)}
+                        {item.grade ? ` · ${item.grade}` : ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <div className="text-right">
+                      <p className="text-sm font-extrabold tabular-nums text-[var(--porcelain-bright)]">
+                        {item.score == null ? "—" : `${item.score}/100`}
+                      </p>
+                      <p className="text-[11px] capitalize text-[var(--muted-foreground)]">
+                        {item.status.toLowerCase()}
+                      </p>
+                    </div>
+                    <span className="grid size-8 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--muted-foreground)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
+                      <ArrowRight className="size-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)]/50 px-5 py-12 text-center">
+              <Video className="size-5 text-[var(--accent)]" />
+              <p className="mt-2.5 text-sm font-semibold text-[var(--porcelain-bright)]">
+                No completed evaluations yet
+              </p>
+              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                Your saved assessment results will appear here.
               </p>
             </div>
           )}
-      </section>
-
-      {/* =====================================
-          RECENT EVALUATIONS
-      ===================================== */}
-
-      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
-        <div className="flex flex-col justify-between gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:px-7">
-          <SectionHeading
-            eyebrow="Your activity"
-            title="Recent evaluations"
-            description="Your latest saved assessment results."
-          />
-
-          <div className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-muted text-muted-foreground">
-            <CalendarDays className="size-4" />
-          </div>
         </div>
-
-        {data?.recentEvaluations.length ? (
-          <div className="divide-y divide-border">
-            {data.recentEvaluations.map((item) => (
-              <Link
-                key={item.id}
-                href={`/interview/mock-interviews/evaluation/${item.id}`}
-                className="group flex items-center gap-3 px-5 py-4 transition-colors duration-200 hover:bg-muted/60 sm:gap-4 sm:px-7"
-              >
-                <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-105">
-                  <Video className="size-4" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    Interview assessment
-                  </p>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatFullDate(item.evaluatedAt)}
-                    {item.grade ? ` · ${item.grade}` : ""}
-                  </p>
-                </div>
-
-                <div className="shrink-0 text-right">
-                  <p className="text-lg font-bold tabular-nums text-foreground">
-                    {item.score == null ? "—" : item.score}
-
-                    <span className="ml-0.5 text-xs font-medium text-muted-foreground">
-                      /100
-                    </span>
-                  </p>
-
-                  <p className="mt-0.5 text-[10px] font-semibold capitalize text-muted-foreground">
-                    {item.status.toLowerCase()}
-                  </p>
-                </div>
-
-                <div className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-all duration-200 group-hover:bg-primary/10 group-hover:text-primary">
-                  <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="px-5 py-14 text-center">
-            <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-border bg-muted text-muted-foreground">
-              <Video className="size-6" />
-            </div>
-
-            <p className="mt-4 text-sm font-semibold text-foreground">
-              No completed evaluations yet
-            </p>
-
-            <p className="mt-1 text-xs text-muted-foreground">
-              Your saved assessment results will appear here.
-            </p>
-          </div>
-        )}
       </section>
     </main>
   );

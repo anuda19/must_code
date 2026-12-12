@@ -4,12 +4,9 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 import { QueryProvider } from "@/providers/QueryProvider";
-import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
-// next/font self-hosts and subsets Google Fonts at build time —
-// no render-blocking external font request, which also helps Core Web Vitals (a ranking factor).
 const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-manrope",
@@ -111,12 +108,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider>
-          <QueryProvider>
-            <main>{children}</main>
-          </QueryProvider>
-          <Toaster />
-        </ThemeProvider>
+        <QueryProvider>
+          <main>{children}</main>
+        </QueryProvider>
+        <Toaster />
       </body>
     </html>
   );

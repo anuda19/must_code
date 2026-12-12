@@ -8,12 +8,12 @@ export const ROUTES = {
   resetPassword: "/reset-password",
 
   mock_interview: {
-    base_url: "/interview/mock-interviews",
-    evaluation: "/interview/mock-interviews/evaluation",
+    base_url: "/mock-interviews",
+    evaluation: "/mock-interviews/evaluation",
     evaluationId: (evaluationId: string) =>
-      `/interview/mock-interviews/evaluation/${evaluationId}`,
+      `/mock-interviews/evaluation/${evaluationId}`,
   },
-  technical_assesment: "/interview/technical-assessment",
+  technical_assesment: "/technical-interview",
 
   profile: "/profile",
   privacy: "/privacy",

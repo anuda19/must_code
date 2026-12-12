@@ -1,0 +1,43 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+
+html{
+    box-sizing: border-box;
+}
+
+
+body {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #050808;
+  color: var(--porcelain-bright, #f5f1e9);
+}
+
+/* 1. Radial gradient + 2. Subtle dot-matrix mesh */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: #050808;
+  background-image:
+    radial-gradient(rgba(236, 231, 221, 0.07) 1px, transparent 1px),
+    radial-gradient(
+      circle at 68% 45%,
+      rgba(22, 64, 61, 0.42) 0%,
+      rgba(10, 17, 16, 0.92) 55%,
+      #050808 100%
+    );
+  background-size:
+    24px 24px,
+    100% 100%;
+  background-repeat:
+    repeat,
+    no-repeat;
+  mask-image: radial-gradient(ellipse 80% 75% at 62% 50%, black 25%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 62% 50%, black 25%, transparent 85%);
+}

@@ -26,7 +26,7 @@ export function InterviewContainer() {
   useEffect(() => {
     if (evaluation?.status !== "COMPLETED" || !evaluation.id) return;
 
-    router.push(`/interview/mock-interviews/evaluation/${evaluation.id}`);
+    router.push(`/mock-interviews/evaluation/${evaluation.id}`);
   }, [evaluation?.status, evaluation?.id, router]);
 
   if (phase === "live" && room) {
@@ -38,8 +38,6 @@ export function InterviewContainer() {
       />
     );
   }
-  console.log("evaluation:", evaluation);
-
   if (phase === "evaluating") {
     return <EvaluationLoaderDialog isOpen />;
   }

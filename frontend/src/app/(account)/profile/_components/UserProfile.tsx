@@ -894,6 +894,7 @@
 // }
 "use client";
 
+
 import {
   useEffect,
   useRef,
@@ -944,7 +945,7 @@ import { JobRoleSelect } from "@/app/(dashboard)/dashboard/_components/Core/Role
 import BackButton from "@/app/components/ui/BackButton";
 
 const inputClassName =
-  "w-full rounded-xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] px-4 py-3 text-sm text-[var(--clay-ink)] placeholder:text-[var(--clay-subtle)] outline-none transition focus:border-[var(--clay-primary)] focus:bg-[var(--clay-surface)] focus:ring-2 focus:ring-[var(--clay-primary)]/15";
+  "w-full rounded-xl border border-[var(--input)] bg-[var(--secondary)] px-4 py-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]/70 outline-none transition-colors focus:border-[var(--ring)] focus:bg-[var(--card)] focus:ring-2 focus:ring-[var(--accent-soft)]";
 
 export default function UserProfile() {
   const { data: user, isLoading, error, refetch } = useUser();
@@ -988,10 +989,10 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--clay-bg)] text-[var(--clay-ink)]">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)]">
         <div className="flex flex-col items-center gap-3">
-          <LoaderCircle className="size-8 animate-spin text-[var(--clay-primary)]" />
-          <p className="text-sm text-[var(--clay-muted)]">
+          <LoaderCircle className="size-8 animate-spin text-[var(--primary)]" />
+          <p className="text-sm text-[var(--muted-foreground)]">
             Loading your profile...
           </p>
         </div>
@@ -1001,14 +1002,14 @@ export default function UserProfile() {
 
   if (error || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--clay-bg)] p-4 text-[var(--clay-ink)]">
-        <Card className="max-w-md rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] p-6 text-center clay-card">
-          <p className="text-sm text-[var(--clay-coral-shadow)]">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] p-4 text-[var(--foreground)]">
+        <Card className="max-w-md rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+          <p className="text-sm text-[var(--primary)]">
             {error?.message ?? "Failed to load user profile."}
           </p>
           <Button
             onClick={() => refetch()}
-            className="mt-4 rounded-xl bg-[var(--clay-primary)] text-[var(--clay-primary-ink)] clay-button-shadow hover:bg-[var(--clay-primary-hover)]"
+            className="mt-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-[0_8px_24px_var(--accent-glow)] hover:bg-[var(--kumquat-bright)]"
           >
             Try Again
           </Button>
@@ -1241,24 +1242,24 @@ export default function UserProfile() {
   };
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--clay-bg)] px-4 py-8 text-[var(--clay-ink)] antialiased sm:px-8 sm:py-10">
-      <div className="pointer-events-none absolute -left-40 top-20 h-[450px] w-[450px] rounded-full bg-[var(--clay-peach)]/50 blur-[140px]" />
-      <div className="pointer-events-none absolute -right-40 top-[35%] h-[450px] w-[450px] rounded-full bg-[var(--clay-sage)]/60 blur-[140px]" />
+    <main className="relative min-h-screen w-full overflow-hidden bg-[var(--background)] px-4 py-8 text-[var(--foreground)] antialiased sm:px-8 sm:py-10">
+      <div className="pointer-events-none absolute -left-40 top-20 h-[450px] w-[450px] rounded-full bg-[var(--mallard-glow)] blur-[140px]" />
+      <div className="pointer-events-none absolute -right-40 top-[35%] h-[450px] w-[450px] rounded-full bg-[var(--mallard-glow)] blur-[140px]" />
 
       <div className="relative mx-auto max-w-6xl space-y-8">
-        <header className="flex flex-col justify-between gap-5 border-b border-[var(--clay-border)] sm:flex-row sm:items-center">
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--clay-primary)]">
+        <header className="flex flex-col justify-between gap-5 border-b border-[var(--border)] sm:flex-row sm:items-center">
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
             <User className="size-3.5" />
             Account Settings
           </div>
           <BackButton
             label="Back"
-            className="text-[var(--clay-muted)] hover:bg-[var(--clay-surface-warm)] hover:text-[var(--clay-ink)]"
+            className="text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
           />
         </header>
 
         {saveSuccess && (
-          <div className="flex items-center gap-2 rounded-xl border border-[var(--clay-green-shadow)] bg-[var(--clay-green-surface)] px-4 py-3 text-sm text-[var(--clay-green-ink)]">
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--secondary)] px-4 py-3 text-sm text-[var(--secondary-foreground)]">
             <CheckCircle2 className="size-4" />
             Your profile has been updated successfully.
           </div>
@@ -1266,14 +1267,14 @@ export default function UserProfile() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <aside className="space-y-6 lg:col-span-4">
-            <Card className="relative overflow-hidden rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] text-[var(--clay-ink)] clay-card">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--clay-primary)] to-transparent" />
+            <Card className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent" />
 
               <CardContent className="p-7 sm:p-8">
                 <div className="flex flex-col items-center text-center">
                   <div className="relative mb-5">
-                    <div className="absolute -inset-3 rounded-3xl bg-[var(--clay-peach)]/70 blur-xl" />
-                    <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-2xl font-bold text-[var(--clay-ink)] clay-raised">
+                    <div className="absolute -inset-3 rounded-3xl bg-[var(--accent-glow)] blur-xl" />
+                    <div className="relative flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--secondary)] text-2xl font-bold text-[var(--foreground)]">
                       {currentAvatar ? (
                         <img
                           src={currentAvatar}
@@ -1301,7 +1302,7 @@ export default function UserProfile() {
                         variant="outline"
                         disabled={isUploadingAvatar || isSaving}
                         onClick={() => avatarInputRef.current?.click()}
-                        className="mb-4 h-9 gap-2 rounded-xl border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-xs text-[var(--clay-ink)] hover:bg-[var(--clay-peach)]"
+                        className="mb-4 h-9 gap-2 rounded-xl border-[var(--border)] bg-[var(--secondary)] text-xs text-[var(--foreground)] hover:bg-[var(--accent-soft)]"
                       >
                         {isUploadingAvatar ? (
                           <LoaderCircle className="size-4 animate-spin" />
@@ -1311,12 +1312,12 @@ export default function UserProfile() {
                         {isUploadingAvatar ? "Uploading..." : "Change picture"}
                       </Button>
 
-                      <p className="mb-2 text-[11px] text-[var(--clay-subtle)]">
+                      <p className="mb-2 text-[11px] text-[var(--muted-foreground)]">
                         JPG, PNG or WebP · Maximum 5 MB
                       </p>
 
                       {avatarError && (
-                        <p className="mb-3 text-xs text-[var(--clay-coral-shadow)]">
+                        <p className="mb-3 text-xs text-[var(--primary)]">
                           {avatarError}
                         </p>
                       )}
@@ -1327,32 +1328,32 @@ export default function UserProfile() {
                     {user.name}
                   </h2>
                   {profile?.bio && (
-                    <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-[var(--clay-muted)]">
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-7 text-[var(--muted-foreground)]">
                       {profile?.bio || "No professional bio added yet."}
                     </p>
                   )}
-                  <div className="mt-2 flex items-center gap-2 text-sm text-[var(--clay-muted)]">
-                    <Mail className="size-3.5 text-[var(--clay-primary)]" />
+                  <div className="mt-2 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
+                    <Mail className="size-3.5 text-[var(--primary)]" />
                     <span className="break-all">{user.email}</span>
                   </div>
 
                   {profile?.jobRole && (
                     <Badge
                       variant="outline"
-                      className="mt-4 rounded-lg border-[var(--clay-peach-shadow)] bg-[var(--clay-surface-warm)] px-3 py-1 text-xs text-[var(--clay-ink)]"
+                      className="mt-4 rounded-lg border-[var(--glass-border)] bg-[var(--secondary)] px-3 py-1 text-xs text-[var(--foreground)]"
                     >
                       {profile.jobRole}
                     </Badge>
                   )}
                 </div>
 
-                <div className="mt-7 space-y-4 border-t border-[var(--clay-border)] pt-6">
+                <div className="mt-7 space-y-4 border-t border-[var(--border)] pt-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-xs text-[var(--clay-muted)]">
-                      <Calendar className="size-4 text-[var(--clay-primary)]" />
+                    <span className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                      <Calendar className="size-4 text-[var(--primary)]" />
                       Member Since
                     </span>
-                    <span className="text-xs font-medium text-[var(--clay-ink)]">
+                    <span className="text-xs font-medium text-[var(--foreground)]">
                       {profile?.createdAt
                         ? new Date(profile?.createdAt).toLocaleDateString(
                             "en-IN",
@@ -1363,13 +1364,13 @@ export default function UserProfile() {
                   </div>
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-xs text-[var(--clay-muted)]">
-                      <CheckCircle2 className="size-4 text-[var(--clay-status)]" />
+                    <span className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                      <CheckCircle2 className="size-4 text-[var(--primary)]" />
                       Profile Status
                     </span>
                     <Badge
                       variant="outline"
-                      className="border-[var(--clay-green-shadow)] bg-[var(--clay-green-surface)] text-[10px] text-[var(--clay-green-ink)]"
+                      className="border-[var(--glass-border)] bg-[var(--secondary)] text-[10px] text-[var(--secondary-foreground)]"
                     >
                       Active
                     </Badge>
@@ -1377,11 +1378,11 @@ export default function UserProfile() {
 
                   {(profile?.location || (isEditing && formData.location)) && (
                     <div className="flex items-center justify-between gap-3">
-                      <span className="flex items-center gap-2 text-xs text-[var(--clay-muted)]">
-                        <MapPin className="size-4 text-[var(--clay-primary)]" />
+                      <span className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                        <MapPin className="size-4 text-[var(--primary)]" />
                         Location
                       </span>
-                      <span className="text-right text-xs text-[var(--clay-ink)]">
+                      <span className="text-right text-xs text-[var(--foreground)]">
                         {isEditing
                           ? formData.location || "Not specified"
                           : profile?.location}
@@ -1395,12 +1396,12 @@ export default function UserProfile() {
 
           <section className="space-y-6 lg:col-span-8">
             {isEditing ? (
-              <Card className="relative overflow-hidden rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] text-[var(--clay-ink)] clay-card">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--clay-primary)] to-transparent" />
+              <Card className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent" />
 
                 <CardContent className="px-6 sm:px-8">
                   <div className="mb-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--clay-primary)]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
                       Profile Editor
                     </p>
 
@@ -1409,7 +1410,7 @@ export default function UserProfile() {
                       variant="ghost"
                       disabled={isSaving || isUploadingAvatar || isUploadingCv}
                       onClick={handleCancel}
-                      className="h-9 w-fit gap-2 rounded-lg text-[var(--clay-muted)] hover:bg-[var(--clay-surface-warm)] hover:text-[var(--clay-ink)]"
+                      className="h-9 w-fit gap-2 rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
                     >
                       <X className="size-4" />
                       Cancel
@@ -1417,7 +1418,7 @@ export default function UserProfile() {
                   </div>
 
                   {saveError && (
-                    <div className="mb-5 rounded-xl border border-[var(--clay-peach-shadow)] bg-[var(--clay-surface-warm)] px-4 py-3 text-sm text-[var(--clay-coral-shadow)]">
+                    <div className="mb-5 rounded-xl border border-[var(--glass-border)] bg-[var(--secondary)] px-4 py-3 text-sm text-[var(--primary)]">
                       {saveError}
                     </div>
                   )}
@@ -1428,7 +1429,7 @@ export default function UserProfile() {
                         <Label
                           required
                           htmlFor="job-role"
-                          className="mb-1 block text-xs font-medium text-[var(--clay-muted)]"
+                          className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
                         >
                           Job Role
                         </Label>
@@ -1443,7 +1444,7 @@ export default function UserProfile() {
                         <Label
                           required
                           htmlFor="job-role"
-                          className="mb-1 block text-xs font-medium text-[var(--clay-muted)]"
+                          className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
                         >
                           Experience
                         </Label>
@@ -1458,7 +1459,7 @@ export default function UserProfile() {
                       <div>
                         <Label
                           htmlFor="target-company"
-                          className="mb-1 block text-xs font-medium text-[var(--clay-muted)]"
+                          className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
                         >
                           Target Company
                         </Label>
@@ -1475,7 +1476,7 @@ export default function UserProfile() {
                       <div>
                         <Label
                           htmlFor="location"
-                          className="mb-1 block text-xs font-medium text-[var(--clay-muted)]"
+                          className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
                         >
                           Location
                         </Label>
@@ -1499,18 +1500,18 @@ export default function UserProfile() {
                     </div>
 
                     <div>
-                      <Card className="rounded-xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-[var(--clay-ink)]">
+                      <Card className="rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]">
                         <CardContent className="p-5">
                           <div className="flex items-start gap-3">
-                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--clay-border)] bg-[var(--clay-surface)] clay-raised">
-                              <FileText className="size-5 text-[var(--clay-primary)]" />
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)]">
+                              <FileText className="size-5 text-[var(--primary)]" />
                             </div>
 
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-semibold">
                                 Resume / CV
                               </p>
-                              <p className="mt-1 break-words text-xs text-[var(--clay-muted)]">
+                              <p className="mt-1 break-words text-xs text-[var(--muted-foreground)]">
                                 {cvFileName
                                   ? cvFileName
                                   : (
@@ -1525,7 +1526,7 @@ export default function UserProfile() {
 
                             {(profile?.cvUrl ||
                               (isEditing && formData.cvUrl)) && (
-                              <CheckCircle2 className="size-4 shrink-0 text-[var(--clay-status)]" />
+                              <CheckCircle2 className="size-4 shrink-0 text-[var(--primary)]" />
                             )}
                           </div>
 
@@ -1544,7 +1545,7 @@ export default function UserProfile() {
                                 variant="outline"
                                 disabled={isUploadingCv || isSaving}
                                 onClick={() => cvInputRef.current?.click()}
-                                className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--clay-peach-shadow)] bg-[var(--clay-peach)]/50 text-sm text-[var(--clay-ink)] hover:bg-[var(--clay-peach)]"
+                                className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--glass-border)] bg-[var(--accent-soft)]/50 text-sm text-[var(--foreground)] hover:bg-[var(--accent-soft)]"
                               >
                                 {isUploadingCv ? (
                                   <LoaderCircle className="size-4 animate-spin" />
@@ -1556,7 +1557,7 @@ export default function UserProfile() {
                                   : "Upload new CV"}
                               </Button>
 
-                              <p className="mt-2 text-center text-[11px] text-[var(--clay-subtle)]">
+                              <p className="mt-2 text-center text-[11px] text-[var(--muted-foreground)]">
                                 PDF, DOC or DOCX · Maximum 5 MB
                               </p>
                             </>
@@ -1568,7 +1569,7 @@ export default function UserProfile() {
                               variant="outline"
                               disabled={isOpeningCv}
                               onClick={handleOpenCv}
-                              className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--clay-border)] bg-[var(--clay-surface)] text-sm text-[var(--clay-ink)] hover:bg-[var(--clay-peach)]"
+                              className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] hover:bg-[var(--accent-soft)]"
                             >
                               {isOpeningCv ? (
                                 <LoaderCircle className="size-4 animate-spin" />
@@ -1580,7 +1581,7 @@ export default function UserProfile() {
                           )}
 
                           {cvError && (
-                            <p className="mt-3 text-xs text-[var(--clay-coral-shadow)]">
+                            <p className="mt-3 text-xs text-[var(--primary)]">
                               {cvError}
                             </p>
                           )}
@@ -1591,7 +1592,7 @@ export default function UserProfile() {
                     <div>
                       <Label
                         htmlFor="professional-bio"
-                        className="mb-1 block text-xs font-medium text-[var(--clay-muted)]"
+                        className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]"
                       >
                         Professional Bio
                       </Label>
@@ -1605,13 +1606,13 @@ export default function UserProfile() {
                       />
                     </div>
 
-                    <div className="flex flex-col-reverse gap-3 border-t border-[var(--clay-border)] pt-6 sm:flex-row sm:justify-end">
+                    <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-6 sm:flex-row sm:justify-end">
                       <Button
                         type="button"
                         variant="ghost"
                         disabled={isSaving || isUploadingAvatar || isUploadingCv}
                         onClick={handleCancel}
-                        className="rounded-xl text-[var(--clay-muted)] hover:bg-[var(--clay-surface-warm)] hover:text-[var(--clay-ink)]"
+                        className="rounded-xl text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
                       >
                         Cancel
                       </Button>
@@ -1619,7 +1620,7 @@ export default function UserProfile() {
                       <Button
                         type="submit"
                         disabled={isSaving || isUploadingAvatar || isUploadingCv}
-                        className="group relative inline-flex items-center gap-2 rounded-lg bg-[var(--clay-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--clay-primary-ink)] clay-button-shadow transition-all duration-300 hover:bg-[var(--clay-primary-hover)]"
+                        className="group relative inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--primary-foreground)] shadow-[0_8px_24px_var(--accent-glow)] transition-all duration-300 hover:bg-[var(--kumquat-bright)]"
                       >
                         {isSaving ? (
                           <>
@@ -1639,25 +1640,25 @@ export default function UserProfile() {
               </Card>
             ) : (
               <>
-                <Card className="relative rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] p-6 text-[var(--clay-ink)] clay-card sm:p-8">
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--clay-primary)] to-transparent" />
-                  <div className="flex flex-col gap-4 border-b border-[var(--clay-border)] pb-6 sm:flex-row sm:items-center sm:justify-between">
+                <Card className="relative rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-[var(--foreground)] sm:p-8">
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent" />
+                  <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3.5">
-                      <div className="flex size-11 items-center justify-center rounded-2xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-[var(--clay-primary)] clay-raised">
+                      <div className="flex size-11 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--primary)]">
                         <Briefcase className="size-5" />
                       </div>
                       <div>
                         <h3 className="text-base font-bold tracking-tight sm:text-lg">
                           Professional Overview
                         </h3>
-                        <p className="mt-0.5 text-xs font-medium text-[var(--clay-muted)]">
+                        <p className="mt-0.5 text-xs font-medium text-[var(--muted-foreground)]">
                           Your career preferences and experience.
                         </p>
                       </div>
                     </div>
                     <Button
                       onClick={handleOpenEdit}
-                      className="group relative inline-flex items-center gap-2 rounded-lg bg-[var(--clay-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--clay-primary-ink)] clay-button-shadow transition-all duration-300 hover:bg-[var(--clay-primary-hover)]"
+                      className="group relative inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--primary-foreground)] shadow-[0_8px_24px_var(--accent-glow)] transition-all duration-300 hover:bg-[var(--kumquat-bright)]"
                     >
                       <Edit3 className="size-4 transition-transform duration-300 group-hover:rotate-12" />
                       <span>Edit Profile</span>
@@ -1665,15 +1666,15 @@ export default function UserProfile() {
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] p-5 clay-inset">
-                      <p className="text-xs text-[var(--clay-muted)]">Job Role</p>
+                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--secondary)] p-5">
+                      <p className="text-xs text-[var(--muted-foreground)]">Job Role</p>
                       <p className="mt-2 text-sm font-semibold">
                         {profile?.jobRole || "Not specified"}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] p-5 clay-inset">
-                      <p className="text-xs text-[var(--clay-muted)]">
+                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--secondary)] p-5">
+                      <p className="text-xs text-[var(--muted-foreground)]">
                         Experience Level
                       </p>
                       <p className="mt-2 text-sm font-semibold">
@@ -1682,8 +1683,8 @@ export default function UserProfile() {
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] p-5 clay-inset sm:col-span-2">
-                      <div className="flex items-center gap-2 text-xs text-[var(--clay-muted)]">
+                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--secondary)] p-5 sm:col-span-2">
+                      <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                         Target Company
                       </div>
                       <p className="mt-2 text-sm font-semibold">
@@ -1693,16 +1694,16 @@ export default function UserProfile() {
                   </div>
                 </Card>
 
-                <Card className="rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] p-6 text-[var(--clay-ink)] clay-card sm:p-8">
+                <Card className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-[var(--foreground)] sm:p-8">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl border border-[var(--clay-sage-shadow)] bg-[var(--clay-green-surface)]">
-                      <Wrench className="size-5 text-[var(--clay-green-ink)]" />
+                    <div className="flex size-10 items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--secondary)]">
+                      <Wrench className="size-5 text-[var(--secondary-foreground)]" />
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold">
                         Skills & Technical Stack
                       </h3>
-                      <p className="mt-0.5 text-xs text-[var(--clay-muted)]">
+                      <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
                         Technologies and tools you work with.
                       </p>
                     </div>
@@ -1714,29 +1715,29 @@ export default function UserProfile() {
                         <Badge
                           key={skill}
                           variant="outline"
-                          className="rounded-xl border-[var(--clay-blue-shadow)] bg-[var(--clay-blue)] px-3 py-2 text-xs font-medium text-[var(--clay-blue-ink)]"
+                          className="rounded-xl border-[var(--glass-border)] bg-[var(--secondary)] px-3 py-2 text-xs font-medium text-[var(--secondary-ink)]"
                         >
                           {skill}
                         </Badge>
                       ))
                     ) : (
-                      <p className="text-sm text-[var(--clay-muted)]">
+                      <p className="text-sm text-[var(--muted-foreground)]">
                         No skills added yet.
                       </p>
                     )}
                   </div>
                 </Card>
 
-                <Card className="rounded-3xl border border-[var(--clay-border)] bg-[var(--clay-surface)] p-6 text-[var(--clay-ink)] clay-card sm:p-8">
+                <Card className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-[var(--foreground)] sm:p-8">
                   <CardContent className="p-0">
                     <div className="flex items-start gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--clay-border)] bg-[var(--clay-surface-warm)] clay-raised">
-                        <FileText className="size-5 text-[var(--clay-primary)]" />
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--secondary)]">
+                        <FileText className="size-5 text-[var(--primary)]" />
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">Resume / CV</p>
-                        <p className="mt-1 break-words text-xs text-[var(--clay-muted)]">
+                        <p className="mt-1 break-words text-xs text-[var(--muted-foreground)]">
                           {profile?.cvUrl
                             ? "Resume uploaded"
                             : "No resume uploaded yet"}
@@ -1744,7 +1745,7 @@ export default function UserProfile() {
                       </div>
 
                       {profile?.cvUrl && (
-                        <CheckCircle2 className="size-4 shrink-0 text-[var(--clay-status)]" />
+                        <CheckCircle2 className="size-4 shrink-0 text-[var(--primary)]" />
                       )}
                     </div>
 
@@ -1754,7 +1755,7 @@ export default function UserProfile() {
                         variant="outline"
                         disabled={isOpeningCv}
                         onClick={handleOpenCv}
-                        className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--clay-border)] bg-[var(--clay-surface-warm)] text-sm text-[var(--clay-ink)] hover:bg-[var(--clay-peach)]"
+                        className="mt-4 h-10 w-full gap-2 rounded-xl border-[var(--border)] bg-[var(--secondary)] text-sm text-[var(--foreground)] hover:bg-[var(--accent-soft)]"
                       >
                         {isOpeningCv ? (
                           <LoaderCircle className="size-4 animate-spin" />
@@ -1766,7 +1767,7 @@ export default function UserProfile() {
                     )}
 
                     {cvError && (
-                      <p className="mt-3 text-xs text-[var(--clay-coral-shadow)]">
+                      <p className="mt-3 text-xs text-[var(--primary)]">
                         {cvError}
                       </p>
                     )}
