@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
 import { RateLimiterService } from '../common/services/rate-limiter.service';
+import { RedisCacheService } from '../common/services/redis-cache.service';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { RateLimiterService } from '../common/services/rate-limiter.service';
     AuthService,
     JwtStrategy,
     RateLimiterService,
+    RedisCacheService
   ],
 })
 export class AuthModule {}

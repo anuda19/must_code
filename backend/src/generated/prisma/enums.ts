@@ -18,3 +18,36 @@ export const InterviewEvaluationStatus = {
 } as const
 
 export type InterviewEvaluationStatus = (typeof InterviewEvaluationStatus)[keyof typeof InterviewEvaluationStatus]
+
+
+export const RoundType = {
+  DSA: 'DSA',
+  SYSTEM_DESIGN: 'SYSTEM_DESIGN',
+  HR: 'HR'
+} as const
+
+export type RoundType = (typeof RoundType)[keyof typeof RoundType]
+
+
+export const AssessmentStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  EVALUATING: 'EVALUATING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AssessmentStatus = (typeof AssessmentStatus)[keyof typeof AssessmentStatus]
+
+
+export const RoundStatus = {
+  LOCKED: 'LOCKED',
+  AVAILABLE: 'AVAILABLE',
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED',
+  EVALUATING: 'EVALUATING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type RoundStatus = (typeof RoundStatus)[keyof typeof RoundStatus]

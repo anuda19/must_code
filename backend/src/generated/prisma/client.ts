@@ -55,6 +55,26 @@ export type RefreshToken = Prisma.RefreshTokenModel
  */
 export type UserProfile = Prisma.UserProfileModel
 /**
+ * Model Role
+ * 
+ */
+export type Role = Prisma.RoleModel
+/**
+ * Model Permission
+ * 
+ */
+export type Permission = Prisma.PermissionModel
+/**
+ * Model UserRole
+ * 
+ */
+export type UserRole = Prisma.UserRoleModel
+/**
+ * Model RolePermission
+ * 
+ */
+export type RolePermission = Prisma.RolePermissionModel
+/**
  * Model MockInterviewTranscript
  * 
  */
@@ -69,3 +89,13 @@ export type InterviewEvaluation = Prisma.InterviewEvaluationModel
  * 
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model Assessment
+ * 
+ */
+export type Assessment = Prisma.AssessmentModel
+/**
+ * Model AssessmentRound
+ * 
+ */
+export type AssessmentRound = Prisma.AssessmentRoundModel

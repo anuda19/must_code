@@ -54,9 +54,15 @@ export const ModelName = {
   User: 'User',
   RefreshToken: 'RefreshToken',
   UserProfile: 'UserProfile',
+  Role: 'Role',
+  Permission: 'Permission',
+  UserRole: 'UserRole',
+  RolePermission: 'RolePermission',
   MockInterviewTranscript: 'MockInterviewTranscript',
   InterviewEvaluation: 'InterviewEvaluation',
-  PasswordResetToken: 'PasswordResetToken'
+  PasswordResetToken: 'PasswordResetToken',
+  Assessment: 'Assessment',
+  AssessmentRound: 'AssessmentRound'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -123,6 +129,43 @@ export const UserProfileScalarFieldEnum = {
 export type UserProfileScalarFieldEnum = (typeof UserProfileScalarFieldEnum)[keyof typeof UserProfileScalarFieldEnum]
 
 
+export const RoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]
+
+
+export const PermissionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  description: 'description'
+} as const
+
+export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
+
+
+export const UserRoleScalarFieldEnum = {
+  userId: 'userId',
+  roleId: 'roleId',
+  assignedAt: 'assignedAt',
+  assignedBy: 'assignedBy'
+} as const
+
+export type UserRoleScalarFieldEnum = (typeof UserRoleScalarFieldEnum)[keyof typeof UserRoleScalarFieldEnum]
+
+
+export const RolePermissionScalarFieldEnum = {
+  roleId: 'roleId',
+  permissionId: 'permissionId'
+} as const
+
+export type RolePermissionScalarFieldEnum = (typeof RolePermissionScalarFieldEnum)[keyof typeof RolePermissionScalarFieldEnum]
+
+
 export const MockInterviewTranscriptScalarFieldEnum = {
   id: 'id',
   clientSessionId: 'clientSessionId',
@@ -176,6 +219,39 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const AssessmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  currentRound: 'currentRound',
+  totalScore: 'totalScore',
+  finalAnalysis: 'finalAnalysis',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentScalarFieldEnum = (typeof AssessmentScalarFieldEnum)[keyof typeof AssessmentScalarFieldEnum]
+
+
+export const AssessmentRoundScalarFieldEnum = {
+  id: 'id',
+  assessmentId: 'assessmentId',
+  roundNumber: 'roundNumber',
+  type: 'type',
+  status: 'status',
+  duration: 'duration',
+  questions: 'questions',
+  score: 'score',
+  passed: 'passed',
+  evaluation: 'evaluation',
+  startedAt: 'startedAt',
+  submittedAt: 'submittedAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AssessmentRoundScalarFieldEnum = (typeof AssessmentRoundScalarFieldEnum)[keyof typeof AssessmentRoundScalarFieldEnum]
 
 
 export const SortOrder = {

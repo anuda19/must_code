@@ -14,10 +14,11 @@ model User {
   passwordHash String
   profile      UserProfile?
   passwordResetTokens PasswordResetToken[]
+  refreshTokens RefreshToken[]
+  userRoles    UserRole[]
+
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
-
-  refreshTokens RefreshToken[]
 }
 
 model RefreshToken {
@@ -60,6 +61,44 @@ model UserProfile {
   updatedAt DateTime @updatedAt
 }
 
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  assignedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
 
 model MockInterviewTranscript {
   id              String   @id @default(cuid())
@@ -133,4 +172,70 @@ model PasswordResetToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Assessment {
+  id            String   @id @default(uuid())
+  userId        String
+
+  status        AssessmentStatus @default(IN_PROGRESS)
+  currentRound  Int      @default(1)
+
+  totalScore    Float?
+  finalAnalysis Json?
+
+  rounds        AssessmentRound[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, status])
+}
+
+model AssessmentRound {
+  id            String   @id @default(uuid())
+  assessmentId  String
+  roundNumber   Int
+  type          RoundType
+  status        RoundStatus @default(LOCKED)
+
+  duration      Int
+  questions     Json     @default("[]")
+
+  score         Float?
+  passed        Boolean?
+  evaluation    Json?
+
+  startedAt     DateTime?
+  submittedAt   DateTime?
+  completedAt   DateTime?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, roundNumber])
+  @@index([assessmentId, status])
+}
+
+enum RoundType {
+  DSA
+  SYSTEM_DESIGN
+  HR
+}
+
+enum AssessmentStatus {
+  IN_PROGRESS
+  EVALUATING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum RoundStatus {
+  LOCKED
+  AVAILABLE
+  IN_PROGRESS
+  SUBMITTED
+  EVALUATING
+  COMPLETED
+  FAILED
 }

@@ -13,6 +13,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 import { createHash, createHmac, randomBytes, randomUUID } from 'crypto';
 import { RateLimiterService } from '../common/services/rate-limiter.service';
+import { CandidateProfile } from '../types/candidate-profile.types';
+import { CACHE_KEYS } from '../common/cache-keys';
+import { RedisCacheService } from '../common/services/redis-cache.service';
 
 @Injectable()
 export class AuthService {
@@ -21,6 +24,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly rateLimiter: RateLimiterService,
+    private readonly cached: RedisCacheService,
   ) {}
 
   private hashRefreshToken(token: string): string {
@@ -158,6 +162,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
+    if (
+      storedToken.expiresAt <= now ||
+      !storedToken.familyExpiresAt ||
+      !storedToken.familyId ||
+      storedToken.familyExpiresAt <= now
+    ) {
+      throw new UnauthorizedException('Refresh token expired');
+    }
     if (storedToken.expiresAt <= now || storedToken.familyExpiresAt <= now) {
       throw new UnauthorizedException('Refresh token expired');
     }
@@ -226,6 +238,12 @@ export class AuthService {
   }
 
   async getMe(userId: string) {
+    const cacheKey = CACHE_KEYS.USER_PROFILE(userId);
+    const cachedProfile = await this.cached.get<CandidateProfile>(cacheKey);
+
+    if (cachedProfile !== null) {
+      return cachedProfile;
+    }
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -256,6 +274,7 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException();
     }
+    const stored = await this.cached.set(cacheKey, user, 600);
 
     return user;
   }

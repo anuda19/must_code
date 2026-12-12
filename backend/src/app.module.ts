@@ -35,6 +35,7 @@ import { LiveKitModule } from './livekit/livekit.module';
 import { InterviewEvaluationModule } from './interview/interview-evaluation.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { RedisModule } from './redis/redis.module';
+import { RbacModule } from './rbac/rbac.module';
 
 @Module({
   imports: [
@@ -48,7 +49,8 @@ import { RedisModule } from './redis/redis.module';
     LiveKitModule,
     InterviewEvaluationModule,
     DashboardModule,
-    RedisModule
+    RedisModule,
+    RbacModule,
   ],
   controllers: [AppController],
   providers: [AppService],
